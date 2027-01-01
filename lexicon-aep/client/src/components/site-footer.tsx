@@ -87,13 +87,6 @@ export function SiteFooter() {
           <Link href="/privacy" className={`text-white underline underline-offset-2 hover:text-[#2CCBEE] ${focusRing}`}>
             Privacy policy
           </Link>
-          <button
-            type="button"
-            onClick={() => window.bmConsent?.open()}
-            className={`text-white underline underline-offset-2 hover:text-[#2CCBEE] ${focusRing}`}
-          >
-            Cookie settings
-          </button>
         </div>
         <div className="mt-5 text-xs">
           Built{" "}

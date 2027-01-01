@@ -1,12 +1,11 @@
 import { Layout } from "@/components/layout";
 import { PageBand } from "@/components/page-band";
-import { Button } from "@/components/ui/button";
 
 const storage = [
   {
-    name: "bm_consent",
+    name: "bm_notice",
     kind: "Cookie",
-    purpose: "Remembers your cookie choice and language.",
+    purpose: "Remembers that you have closed the cookie notice.",
     length: "6 months",
     provider: "This site",
   },
@@ -40,7 +39,7 @@ const storage = [
   },
   {
     name: "_ga, _ga_603E69PNCL",
-    kind: "Cookie, only with your permission",
+    kind: "Cookie",
     purpose: "Tells visits apart, so that visits and page views can be counted.",
     length: "Up to 2 years",
     provider: "Google Analytics",
@@ -90,8 +89,8 @@ export default function Privacy() {
             interests.
           </li>
           <li>
-            <strong>Analytics.</strong> Google Analytics measures visits and the pages read. It is loaded only if
-            you accept analytics. The legal basis is consent.
+            <strong>Analytics.</strong> Google Analytics measures visits and the pages read. It runs on every
+            visit. The legal basis is legitimate interests.
           </li>
         </ul>
         <p className={p}>
@@ -101,7 +100,7 @@ export default function Privacy() {
 
         <h2 className={h2}>Who processes the data</h2>
         <ul className={ul}>
-          <li>Google: sign-in, hosting, image storage and, with your permission, analytics.</li>
+          <li>Google: sign-in, hosting, image storage and analytics.</li>
           <li>Neon: the database that holds email addresses, terms and vote totals.</li>
         </ul>
         <p className={p}>
@@ -113,22 +112,19 @@ export default function Privacy() {
         <ul className={ul}>
           <li>Your email address and name: until you ask for them to be deleted.</li>
           <li>Analytics data about individual visits: up to 14 months.</li>
-          <li>Your cookie choice: 6 months. You are then asked again.</li>
         </ul>
 
         <h2 className={h2} id="cookies">
           Cookies and similar storage
         </h2>
         <p className={p}>
-          Nothing beyond necessary storage is used until you accept it. You can change your choice here or from the
-          foot of any page. Turning analytics off also removes its cookies.
+          Cookies are set when you visit. You can delete or block them in your browser settings. To stop Google
+          Analytics on every website, you can also install the{" "}
+          <a className="font-semibold underline" href="https://tools.google.com/dlpage/gaoptout">
+            Google Analytics opt-out add-on
+          </a>
+          .
         </p>
-        <Button
-          onClick={() => window.bmConsent?.open()}
-          className="mb-6 h-12 bg-ink px-6 text-base font-bold text-white hover:bg-panel"
-        >
-          Cookie settings
-        </Button>
         <dl className="divide-y divide-border rounded-[10px] border border-border">
           {storage.map((item) => (
             <div key={item.name} className="grid gap-x-8 gap-y-1 p-5 md:grid-cols-[17rem_1fr]">
@@ -146,8 +142,8 @@ export default function Privacy() {
         <h2 className={h2}>Your rights</h2>
         <p className={p}>
           You can ask for a copy of your data, ask for it to be corrected or deleted, object to its use, ask for its
-          use to be limited, or ask for it in a portable form. You can withdraw consent at any time. If you are not
-          satisfied with the response, you can complain to the{" "}
+          use to be limited, or ask for it in a portable form. If you are not satisfied with the response, you can
+          complain to the{" "}
           <a className="font-semibold underline" href="https://ico.org.uk/make-a-complaint/">
             Information Commissioner's Office
           </a>
