@@ -11,6 +11,8 @@ barrymann.com
 
 - Google Tag Manager is not requested until the visitor accepts analytics. Turning analytics off later removes its cookies.
 - The choice is kept for six months in the `bm_consent` cookie, on `barrymann.com` and its subdomains.
+- barrymann.com uses the same file, pasted into a WPCode snippet with `window.bmConsentConfig`. After a change here, paste it there again.
+- Scripts that must wait for a yes go in the `window.bmOnAnalytics` queue.
 - The choice is also sent to the Adobe Web SDK, if it is on the page, with `setConsent` and the Adobe 2.0 standard.
 - After a change to the file, raise `?v=` in `client/index.html`. After a change of purpose, raise `VERSION` in the file, so that everyone is asked again.
 

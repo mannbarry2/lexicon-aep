@@ -33,6 +33,11 @@ export function serveStatic(app: Express) {
   );
   // The built file is only a template: pages are made in seo-pages.ts
   app.get("/index.html", (_req, res) => res.redirect(301, "/"));
+  // barrymann.com uses the same cookie banner, and its editor fetches the file from here
+  app.use("/consent.js", (_req, res, next) => {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    next();
+  });
   app.use(express.static(distPath, { index: false }));
 
   const template = fs.readFileSync(path.join(distPath, "index.html"), "utf8");

@@ -1,19 +1,31 @@
 /*!
  * Cookie consent for barrymann.com and the AEP Lexicon. Written by hand, no dependencies.
  *
- *   <script src="/consent.js" defer data-gtm="GTM-XXXXXXX" data-policy="/privacy"></script>
+ * Settings come from data- attributes on the script tag, or from window.bmConsentConfig:
+ *   policy    address of the privacy policy
+ *   tools     what measures visits: "google" or "google,adobe"
+ *   gtm       Google Tag Manager container to load after the visitor accepts (optional)
+ *   accounts  "yes" on a site where readers can sign in
  *
- * - Google Tag Manager is not requested until the visitor accepts analytics.
+ * - Nothing that measures visits is requested until the visitor accepts.
+ * - Anything else that must wait goes in the queue:
+ *     (window.bmOnAnalytics = window.bmOnAnalytics || []).push(function () { ... });
  * - Refusing is as easy as accepting, and nothing is switched on in advance.
  * - Turning analytics off later removes its cookies and reloads the page without it.
- * - The choice is kept for six months. window.bmConsent.open() shows the settings again.
+ * - The choice is kept for six months. window.bmConsent.open(), or any link to #cookie-settings,
+ *   shows the settings again.
  * - The choice is also passed on in Adobe's 2.0 consent standard (Web SDK setConsent).
  */
 (function () {
   "use strict";
   var script = document.currentScript;
-  var GTM = script && script.getAttribute("data-gtm");
-  var POLICY = (script && script.getAttribute("data-policy")) || "/privacy";
+  var config = window.bmConsentConfig || {};
+  var setting = function (name) { return (script && script.getAttribute("data-" + name)) || config[name]; };
+  var GTM = setting("gtm");
+  var POLICY = setting("policy") || "/privacy";
+  var ACCOUNTS = setting("accounts") === "yes";
+  var TOOLS = (setting("tools") || "google").split(",");
+  var NAMES = { google: "Google Analytics", adobe: "Adobe Experience Platform" };
   var NAME = "bm_consent";
   var VERSION = 1; // Raise this when the purposes change, and everyone is asked again
   var SIX_MONTHS = 60 * 60 * 24 * 182;
@@ -22,16 +34,19 @@
     en: {
       name: "English",
       title: "Cookies on this site",
-      body: "This site uses storage that it needs in order to work. With your permission, it also uses Google Analytics to measure which pages are read. You can change your choice at any time.",
+      body: "This site uses storage that it needs in order to work. With your permission, it also uses %s to measure which pages are read. You can change your choice at any time.",
       accept: "Accept all",
       reject: "Reject all",
       settings: "Cookie settings",
       policy: "Privacy policy",
       necessary: "Necessary",
-      necessaryText: "Needed for the site to work: sign-in, reading limits and remembering this choice.",
+      and: " and ",
+      accountsText: "Needed for the site to work: sign-in, reading limits and remembering this choice.",
+      necessaryText: "Needed for the site to work: security checks and remembering this choice.",
       always: "Always on",
       analytics: "Analytics",
       analyticsText: "Google Analytics, provided by Google, measures visits and the pages read. It sets cookies named _ga that last up to two years.",
+      adobeText: "Adobe Experience Platform, provided by Adobe, does the same. Its cookies have names that start with kndctr and last up to 13 months.",
       gpc: "Your browser sends a Global Privacy Control signal, so analytics stays off unless you turn it on here.",
       save: "Save my choice",
       close: "Close",
@@ -41,16 +56,19 @@
       name: "\u05e2\u05d1\u05e8\u05d9\u05ea",
       rtl: true,
       title: "קובצי Cookie באתר זה",
-      body: "האתר משתמש באחסון הדרוש לפעולתו. באישורך, הוא משתמש גם ב-Google Analytics כדי למדוד אילו עמודים נקראים. אפשר לשנות את הבחירה בכל עת.",
+      body: "האתר משתמש באחסון הדרוש לפעולתו. באישורך, הוא משתמש גם ב-%s כדי למדוד אילו עמודים נקראים. אפשר לשנות את הבחירה בכל עת.",
       accept: "אישור הכול",
       reject: "דחיית הכול",
       settings: "הגדרות קובצי Cookie",
       policy: "מדיניות פרטיות",
       necessary: "הכרחיים",
-      necessaryText: "דרושים לפעולת האתר: כניסה לחשבון, מגבלת הקריאה ושמירת הבחירה הזו.",
+      and: " ו-",
+      accountsText: "דרושים לפעולת האתר: כניסה לחשבון, מגבלת הקריאה ושמירת הבחירה הזו.",
+      necessaryText: "דרושים לפעולת האתר: בדיקות אבטחה ושמירת הבחירה הזו.",
       always: "פעילים תמיד",
       analytics: "ניתוח נתונים",
       analyticsText: "Google Analytics, שירות של Google, מודד ביקורים ואת העמודים שנקראו. הוא שומר קובצי Cookie בשם \u2066_ga\u2069 למשך עד שנתיים.",
+      adobeText: "Adobe Experience Platform, שירות של Adobe, עושה זאת גם כן. שמות קובצי ה-Cookie שלו מתחילים ב-\u2066kndctr\u2069, והם נשמרים עד 13 חודשים.",
       gpc: "הדפדפן שולח אות Global Privacy Control, ולכן ניתוח הנתונים נשאר כבוי אלא אם מפעילים אותו כאן.",
       save: "שמירת הבחירה",
       close: "סגירה",
@@ -59,16 +77,19 @@
     gd: {
       name: "G\u00e0idhlig",
       title: "Briosgaidean air an làrach seo",
-      body: "Tha an làrach seo a’ cleachdadh stòradh a tha riatanach airson a h-obrach. Le do chead, cleachdaidh i Google Analytics cuideachd gus tomhas dè na duilleagan a thathar a’ leughadh. Faodaidh tu do roghainn atharrachadh uair sam bith.",
+      body: "Tha an làrach seo a’ cleachdadh stòradh a tha riatanach airson a h-obrach. Le do chead, cleachdaidh i %s cuideachd gus tomhas dè na duilleagan a thathar a’ leughadh. Faodaidh tu do roghainn atharrachadh uair sam bith.",
       accept: "Gabh ris a h-\u2060uile briosgaid",
       reject: "Diùlt a h-\u2060uile briosgaid",
       settings: "Roghainnean bhriosgaidean",
       policy: "Poileasaidh prìobhaideachd",
       necessary: "Riatanach",
-      necessaryText: "Feumaidh an làrach iad gus obrachadh: clàradh a-steach, crìochan leughaidh agus cuimhneachadh air an roghainn seo.",
+      and: " agus ",
+      accountsText: "Feumaidh an làrach iad gus obrachadh: clàradh a-steach, crìochan leughaidh agus cuimhneachadh air an roghainn seo.",
+      necessaryText: "Feumaidh an làrach iad gus obrachadh: sgrùdaidhean tèarainteachd agus cuimhneachadh air an roghainn seo.",
       always: "An-còmhnaidh air",
       analytics: "Anailiseachd",
       analyticsText: "Bidh Google Analytics, seirbheis le Google, a’ tomhas thadhalan agus nan duilleagan a thèid a leughadh. Suidhichidh e briosgaidean leis an ainm _ga a mhaireas suas ri dà bhliadhna.",
+      adobeText: "Nì Adobe Experience Platform, seirbheis le Adobe, an aon rud. Tha ainmean nam briosgaidean aige a’ tòiseachadh le kndctr, agus mairidh iad suas ri 13 mìosan.",
       gpc: "Tha am brabhsair agad a’ cur comharra Global Privacy Control, agus mar sin fuirichidh anailiseachd dheth mura cuir thu air an-seo i.",
       save: "Sàbhail mo roghainn",
       close: "Dùin",
@@ -77,16 +98,19 @@
     vi: {
       name: "Ti\u1ebfng Vi\u1ec7t",
       title: "Cookie trên trang web này",
-      body: "Trang web này sử dụng bộ nhớ cần thiết để hoạt động. Nếu bạn cho phép, trang cũng dùng Google Analytics để đo lường những trang nào được đọc. Bạn có thể thay đổi lựa chọn bất cứ lúc nào.",
+      body: "Trang web này sử dụng bộ nhớ cần thiết để hoạt động. Nếu bạn cho phép, trang cũng dùng %s để đo lường những trang nào được đọc. Bạn có thể thay đổi lựa chọn bất cứ lúc nào.",
       accept: "Chấp nhận tất cả",
       reject: "Từ chối tất cả",
       settings: "Cài đặt cookie",
       policy: "Chính sách quyền riêng tư",
       necessary: "Cần thiết",
-      necessaryText: "Cần để trang web hoạt động: đăng nhập, giới hạn số mục được đọc và ghi nhớ lựa chọn này.",
+      and: " và ",
+      accountsText: "Cần để trang web hoạt động: đăng nhập, giới hạn số mục được đọc và ghi nhớ lựa chọn này.",
+      necessaryText: "Cần để trang web hoạt động: kiểm tra bảo mật và ghi nhớ lựa chọn này.",
       always: "Luôn bật",
       analytics: "Phân tích",
       analyticsText: "Google Analytics, do Google cung cấp, đo lường lượt truy cập và các trang được đọc. Dịch vụ này đặt cookie có tên _ga, lưu tối đa hai năm.",
+      adobeText: "Adobe Experience Platform, do Adobe cung cấp, cũng làm như vậy. Cookie của dịch vụ này có tên bắt đầu bằng kndctr và lưu tối đa 13 tháng.",
       gpc: "Trình duyệt của bạn gửi tín hiệu Global Privacy Control, nên phân tích sẽ tắt trừ khi bạn bật tại đây.",
       save: "Lưu lựa chọn",
       close: "Đóng",
@@ -100,19 +124,25 @@
   var domain = /(^|\.)barrymann\.com$/.test(location.hostname) ? "; Domain=barrymann.com" : "";
   var secure = location.protocol === "https:" ? "; Secure" : "";
 
+  /** A yes counts only for the tools that were named when it was given. */
+  function covers(record) {
+    var named = record.tools || ["google"];
+    return !record.analytics || TOOLS.every(function (tool) { return named.indexOf(tool) >= 0; });
+  }
+
   function read() {
     var match = document.cookie.match(new RegExp("(?:^|; )" + NAME + "=([^;]*)"));
     if (!match) return null;
     try {
       var saved = JSON.parse(decodeURIComponent(match[1]));
-      return saved && saved.v === VERSION ? saved : null;
+      return saved && saved.v === VERSION && covers(saved) ? saved : null;
     } catch (e) {
       return null;
     }
   }
 
   function write(analytics) {
-    var record = { v: VERSION, analytics: analytics, time: new Date().toISOString(), lang: lang };
+    var record = { v: VERSION, analytics: analytics, tools: TOOLS, time: new Date().toISOString(), lang: lang };
     document.cookie =
       NAME + "=" + encodeURIComponent(JSON.stringify(record)) +
       "; Path=/; Max-Age=" + SIX_MONTHS + "; SameSite=Lax" + domain + secure;
@@ -123,7 +153,7 @@
     var parts = location.hostname.split(".");
     document.cookie.split("; ").forEach(function (pair) {
       var name = pair.split("=")[0];
-      if (!/^(_ga|_gid|_gat)/.test(name)) return;
+      if (!/^(_ga|_gid|_gat|kndctr_|AMCV_|AMCVS_|_aw_)/.test(name)) return;
       var gone = name + "=; Path=/; Max-Age=0";
       document.cookie = gone;
       for (var i = 0; i < parts.length - 1; i++) document.cookie = gone + "; Domain=" + parts.slice(i).join(".");
@@ -136,7 +166,7 @@
 
   function startAnalytics() {
     // Only on the live sites, so that test copies are not counted
-    if (running || !GTM || !domain) return;
+    if (running || !domain) return;
     running = true;
     window.dataLayer = window.dataLayer || [];
     var gtag = function () { window.dataLayer.push(arguments); };
@@ -144,11 +174,16 @@
       ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied",
     });
     gtag("consent", "update", { analytics_storage: "granted" });
-    window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-    var tag = document.createElement("script");
-    tag.async = true;
-    tag.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(GTM);
-    document.head.appendChild(tag);
+    if (GTM) {
+      window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+      var tag = document.createElement("script");
+      tag.async = true;
+      tag.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(GTM);
+      document.head.appendChild(tag);
+    }
+    var waiting = window.bmOnAnalytics || [];
+    window.bmOnAnalytics = { push: function (start) { start(); } };
+    for (var i = 0; i < waiting.length; i++) waiting[i]();
   }
 
   // Adobe's 2.0 standard: experienceleague.adobe.com, Web SDK, setConsent
@@ -279,7 +314,7 @@
         languages(drawBanner),
         el("div", { class: "words" }, [
           el("h2", { id: "bm-title", text: t.title }),
-          el("p", { text: t.body + " " }, [el("a", { href: POLICY, text: t.policy })]),
+          el("p", { text: t.body.replace("%s", TOOLS.map(function (tool) { return NAMES[tool]; }).join(t.and)) + " " }, [el("a", { href: POLICY, text: t.policy })]),
         ]),
         el("div", { class: "acts" }, [
           button(t.reject, "", function () { choose(false); }),
@@ -308,14 +343,14 @@
         ]),
         el("div", { class: "item" }, [
           el("div", { class: "row" }, [el("h3", { text: t.necessary }), el("span", { class: "on", text: t.always })]),
-          el("p", { text: t.necessaryText }),
+          el("p", { text: ACCOUNTS ? t.accountsText : t.necessaryText }),
         ]),
         el("div", { class: "item" }, [
           el("div", { class: "row" }, [
             el("h3", { id: "bm-analytics", text: t.analytics }),
             el("label", { class: "sw" }, [input, el("span", { class: "track", "aria-hidden": "true" })]),
           ]),
-          el("p", { id: "bm-analytics-text", text: t.analyticsText }),
+          el("p", { id: "bm-analytics-text", text: t.analyticsText + (TOOLS.indexOf("adobe") >= 0 ? " " + t.adobeText : "") }),
         ]),
         navigator.globalPrivacyControl ? el("p", { class: "note", text: t.gpc }) : null,
         el("div", { class: "acts end" }, [
@@ -377,6 +412,12 @@
     // First in the page, so that keyboard and screen reader users meet it first
     document.body.prepend(host);
     window.bmConsent = { open: openSettings, get: read };
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest('a[href$="#cookie-settings"]');
+      if (!link) return;
+      event.preventDefault();
+      openSettings();
+    });
     if (saved) return apply(saved);
     banner.hidden = false;
     drawBanner();
