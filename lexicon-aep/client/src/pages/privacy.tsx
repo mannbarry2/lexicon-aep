@@ -1,77 +1,154 @@
-import { useEffect } from "react";
 import { Layout } from "@/components/layout";
 import { PageBand } from "@/components/page-band";
+import { Button } from "@/components/ui/button";
+
+const storage = [
+  {
+    name: "bm_consent",
+    kind: "Cookie",
+    purpose: "Remembers your cookie choice and language.",
+    length: "6 months",
+    provider: "This site",
+  },
+  {
+    name: "lexicon-terms-read",
+    kind: "Local storage",
+    purpose: "Counts the terms read before sign-in is needed.",
+    length: "Until you clear your browser data",
+    provider: "This site",
+  },
+  {
+    name: "lexicon-signed-in",
+    kind: "Local storage",
+    purpose: "Notes that you are signed in, so that pages open without a delay.",
+    length: "Until you sign out",
+    provider: "This site",
+  },
+  {
+    name: "firebaseLocalStorageDb, firebase-heartbeat-database",
+    kind: "Browser database",
+    purpose: "Keeps you signed in.",
+    length: "Until you clear your browser data",
+    provider: "Google Firebase",
+  },
+  {
+    name: "_ga, _ga_603E69PNCL",
+    kind: "Cookie, only with your permission",
+    purpose: "Tells visits apart, so that visits and page views can be counted.",
+    length: "Up to 2 years",
+    provider: "Google Analytics",
+  },
+];
+
+const h2 = "mt-12 mb-3 text-2xl";
+const p = "mb-4 text-lg leading-relaxed";
+const ul = "mb-4 list-disc space-y-2 pl-6 text-lg leading-relaxed";
 
 export default function Privacy() {
-  useEffect(() => {
-    const container = document.getElementById("cookie-declaration");
-    if (!container || container.querySelector("script#CookieDeclaration")) return;
-    const s = document.createElement("script");
-    s.id = "CookieDeclaration";
-    s.src = "https://consent.cookiebot.com/634d26de-fd29-422f-a7fc-2048fecf7ed8/cd.js";
-    s.type = "text/javascript";
-    s.async = true;
-    container.appendChild(s);
-  }, []);
   return (
     <Layout>
       <PageBand narrow>
         <h1 className="text-[2rem] text-white md:text-5xl">Privacy policy</h1>
       </PageBand>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-        
-        <div className="prose max-w-none">
-          <p className="text-lg text-foreground leading-relaxed mb-6">
-            Last updated: {new Date().toLocaleDateString()}
-          </p>
-          
-          <h2 className="text-2xl font-semibold text-foreground mt-10 mb-4">Introduction</h2>
-          <p className="text-lg text-foreground leading-relaxed mb-6">
-            The Adobe AEP Termbase respects your privacy and is committed to protecting your personal data. 
-            This privacy policy will inform you about how we look after your personal data when you visit our website
-            and tell you about your privacy rights and how the law protects you.
-          </p>
-          
-          <h2 className="text-2xl font-semibold text-foreground mt-10 mb-4">Information We Collect</h2>
-          <p className="text-lg text-foreground leading-relaxed mb-6">
-            Our termbase is designed to be open and accessible without requiring user registration. We collect minimal data:
-          </p>
-          <ul className="text-lg text-foreground leading-relaxed list-disc pl-6 mb-6">
-            <li className="mb-2">Anonymous usage data to improve our service</li>
-            <li className="mb-2">IP addresses for security purposes</li>
-            <li className="mb-2">Browser cookies essential for site functionality</li>
-          </ul>
-          
-          <h2 className="text-2xl font-semibold text-foreground mt-10 mb-4">How We Use Your Information</h2>
-          <p className="text-lg text-foreground leading-relaxed mb-6">
-            We use the information we collect in the following ways:
-          </p>
-          <ul className="text-lg text-foreground leading-relaxed list-disc pl-6 mb-6">
-            <li className="mb-2">To provide and maintain our service</li>
-            <li className="mb-2">To detect, prevent, and address technical issues</li>
-            <li className="mb-2">To improve the user experience</li>
-          </ul>
-          
-          <h2 className="text-2xl font-semibold text-foreground mt-10 mb-4">Data Security</h2>
-          <p className="text-lg text-foreground leading-relaxed mb-6">
-            We have implemented appropriate security measures to prevent your personal data from being accidentally lost, 
-            used, or accessed in an unauthorized way, altered, or disclosed.
-          </p>
-          
-          <h2 className="text-2xl font-semibold text-foreground mt-10 mb-4">Changes to This Privacy Policy</h2>
-          <p className="text-lg text-foreground leading-relaxed mb-6">
-            We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new 
-            Privacy Policy on this page and updating the "Last updated" date.
-          </p>
-          
-          <h2 className="text-2xl font-semibold text-foreground mt-10 mb-4">Cookie Declaration</h2>
-          <div id="cookie-declaration" className="mb-6" />
+      <div className="mx-auto max-w-4xl px-4 pt-10 sm:px-6 lg:px-8">
+        <p className="mb-4 text-base text-muted-foreground">Last updated: 1 January 2027</p>
+        <p className={p}>
+          This policy explains what personal data the AEP Lexicon collects, why, and the choices you have.
+        </p>
 
-          <h2 className="text-2xl font-semibold text-foreground mt-10 mb-4">Contact Us</h2>
-          <p className="text-lg text-foreground leading-relaxed mb-6">
-            If you have any questions about this Privacy Policy, please contact us via the LinkedIn profile linked in the footer.
-          </p>
-        </div>
+        <h2 className={h2}>Who is responsible</h2>
+        <p className={p}>
+          The AEP Lexicon is run by Barry Mann, London, United Kingdom, who is the controller of your personal
+          data. To ask a question or make a request, please send a message through{" "}
+          <a className="font-semibold underline" href="https://www.linkedin.com/in/barrymann/">
+            LinkedIn
+          </a>
+          .
+        </p>
+
+        <h2 className={h2}>What is collected, and why</h2>
+        <ul className={ul}>
+          <li>
+            <strong>Your account.</strong> You can read five terms without signing in. If you sign in with Google,
+            your name, email address and profile picture are received from Google and kept with the date of your
+            first visit. They are used to give you access and to understand who uses the Lexicon. The legal basis is
+            legitimate interests.
+          </li>
+          <li>
+            <strong>Votes.</strong> Only the totals are kept. A vote is not linked to you or your account.
+          </li>
+          <li>
+            <strong>Technical records.</strong> The hosting service records IP addresses, browser types and the
+            pages requested. They are used to keep the site secure and working. The legal basis is legitimate
+            interests.
+          </li>
+          <li>
+            <strong>Analytics.</strong> Google Analytics measures visits and the pages read. It is loaded only if
+            you accept analytics. The legal basis is consent.
+          </li>
+        </ul>
+        <p className={p}>
+          Your email address is not sold or passed on for marketing. You will not be sent marketing email unless
+          you have agreed to it separately.
+        </p>
+
+        <h2 className={h2}>Who processes the data</h2>
+        <ul className={ul}>
+          <li>Google: sign-in, hosting, image storage and, with your permission, analytics.</li>
+          <li>Neon: the database that holds accounts, terms and vote totals.</li>
+        </ul>
+        <p className={p}>
+          These companies may process data outside the United Kingdom, including in the United States, under the
+          safeguards in their data processing terms.
+        </p>
+
+        <h2 className={h2}>How long it is kept</h2>
+        <ul className={ul}>
+          <li>Account details: until you ask for them to be deleted.</li>
+          <li>Analytics data about individual visits: up to 14 months.</li>
+          <li>Your cookie choice: 6 months. You are then asked again.</li>
+        </ul>
+
+        <h2 className={h2} id="cookies">
+          Cookies and similar storage
+        </h2>
+        <p className={p}>
+          Nothing beyond necessary storage is used until you accept it. You can change your choice here or from the
+          foot of any page. Turning analytics off also removes its cookies.
+        </p>
+        <Button
+          onClick={() => window.bmConsent?.open()}
+          className="mb-6 h-12 bg-ink px-6 text-base font-bold text-white hover:bg-panel"
+        >
+          Cookie settings
+        </Button>
+        <dl className="divide-y divide-border rounded-[10px] border border-border">
+          {storage.map((item) => (
+            <div key={item.name} className="grid gap-x-8 gap-y-1 p-5 md:grid-cols-[17rem_1fr]">
+              <dt className="break-words font-mono text-[15px] font-medium">{item.name}</dt>
+              <dd className="text-base">
+                {item.purpose}
+                <span className="mt-1 block text-muted-foreground">
+                  {item.kind}. {item.provider}. {item.length}.
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <h2 className={h2}>Your rights</h2>
+        <p className={p}>
+          You can ask for a copy of your data, ask for it to be corrected or deleted, object to its use, ask for its
+          use to be limited, or ask for it in a portable form. You can withdraw consent at any time. If you are not
+          satisfied with the response, you can complain to the{" "}
+          <a className="font-semibold underline" href="https://ico.org.uk/make-a-complaint/">
+            Information Commissioner's Office
+          </a>
+          .
+        </p>
+
+        <h2 className={h2}>Changes to this policy</h2>
+        <p className={p}>Any changes will be published on this page with a new date.</p>
       </div>
     </Layout>
   );

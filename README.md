@@ -4,3 +4,16 @@ A crowd sourced dictionary/lexicon for Adobe AEP users to communicate better.
 Designed with replit and ported across to vs code.
 
 barrymann.com
+
+## Cookie banner
+
+`client/public/consent.js` is written by hand and has no dependencies. It is in English, Hebrew, Scottish Gaelic and Vietnamese.
+
+- Google Tag Manager is not requested until the visitor accepts analytics. Turning analytics off later removes its cookies.
+- The choice is kept for six months in the `bm_consent` cookie, on `barrymann.com` and its subdomains.
+- The choice is also sent to the Adobe Web SDK, if it is on the page, with `setConsent` and the Adobe 2.0 standard.
+- After a change to the file, raise `?v=` in `client/index.html`. After a change of purpose, raise `VERSION` in the file, so that everyone is asked again.
+
+## Free terms
+
+A reader can open five terms (`shared/reader-limit.ts`) and is then asked to sign in with Google. The count is kept in the reader's browser, so search engines always see every definition.

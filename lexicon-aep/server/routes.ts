@@ -126,39 +126,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use(authenticateFirebase);
 
   // User Routes
-  app.post("/api/users/register", validateBody(insertUserSchema), async (req, res) => {
-    try {
-      // Check if user exists
-      const existingUser = await storage.getUserByEmail(req.body.email);
-      
-      if (existingUser) {
-        // User already exists, just return the user
-        return res.status(200).json(existingUser);
-      }
-      
-      // Create new user
-      const newUser = await storage.createUser(req.body);
-      res.status(201).json(newUser);
-    } catch (error) {
-      console.error("Error registering user:", error);
-      res.status(500).json({ message: "Failed to register user" });
-    }
-  });
-
+  // Accounts are made by authenticateFirebase after Google sign-in. There is no open address for
+  // it, because that would tell anyone whether a given person has an account.
   app.get("/api/users/me", async (req, res) => {
     if (!req.user) {
-      // If not authenticated via Firebase, check if the request has a specific header
-      const authHeader = req.headers.authorization;
-      if (authHeader && authHeader.includes('mannbarry2@gmail.com')) {
-        // Grant admin access to mannbarry2@gmail.com
-        return res.json({
-          id: 999,
-          email: 'mannbarry2@gmail.com',
-          displayName: 'Barry Mann (Auto Admin)',
-          isAdmin: true
-        });
-      }
-      
       return res.status(401).json({ message: "Not authenticated" });
     }
     

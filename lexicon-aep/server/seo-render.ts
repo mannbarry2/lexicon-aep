@@ -4,6 +4,7 @@ import {
 } from "@shared/seo";
 import type { SeoData, SeoTerm } from "./seo-data";
 import { escapeHtml, safeHtml } from "./safe-html";
+import { LIMIT_SCRIPT } from "@shared/reader-limit";
 
 /** What changes from page to page. The rest comes from index.html. */
 export interface Page {
@@ -14,6 +15,8 @@ export interface Page {
   image?: string;
   type?: "website" | "article";
   noindex?: boolean;
+  /** One of the terms that count towards the free limit. */
+  limited?: boolean;
   structuredData?: unknown;
   body?: string;
   /** Data for the browser app, so that it can draw the page without asking for it again. */
@@ -189,6 +192,11 @@ export function termPage(term: SeoTerm): Page {
           dateModified: iso(term.updatedAt),
           isPartOf: { "@id": WEBSITE_ID },
           mainEntity: { "@id": `${url}#term` },
+          // Readers are asked to sign in after a few terms. This tells search engines so.
+          isAccessibleForFree: placeholder ? undefined : false,
+          hasPart: placeholder
+            ? undefined
+            : { "@type": "WebPageElement", isAccessibleForFree: false, cssSelector: ".term-definition" },
           publisher: { "@id": PERSON_ID },
           breadcrumb: { "@id": `${url}#breadcrumb` },
         },
@@ -205,6 +213,7 @@ export function termPage(term: SeoTerm): Page {
         PERSON,
       ],
     },
+    limited: !placeholder,
     body,
     preload: { queries: [[[`/api/terms/slug/${term.slug}`], term]] },
   };
@@ -263,6 +272,7 @@ export function renderPage(template: string, page: Page): string {
   const image = page.image ?? SOCIAL_IMAGE;
   const ownImage = image !== SOCIAL_IMAGE;
   const head = [
+    page.limited ? `<script>${LIMIT_SCRIPT}</script><style>.over-limit .term-definition{visibility:hidden}</style>` : "",
     `<title>${escapeHtml(page.title)}</title>`,
     meta("name", "description", page.description),
     page.canonical ? `<link rel="canonical" href="${escapeHtml(page.canonical)}" data-react-helmet="true">` : "",

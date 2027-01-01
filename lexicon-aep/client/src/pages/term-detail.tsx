@@ -14,50 +14,14 @@ import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
+import { isInAppBrowser } from "@/lib/in-app-browser";
+import { useReaderLimit } from "@/lib/reader-limit";
+import { SignInCard } from "@/components/sign-in-card";
+import { FREE_TERMS } from "@shared/reader-limit";
 import { TermImages } from "@/components/term-images";
 import { ShareButtons } from "@/components/share-buttons";
 import { Helmet } from 'react-helmet';
 import { SITE_NAME, SITE_URL, SOCIAL_IMAGE, isPlaceholder, plainText, termDescription, termTitle } from "@shared/seo";
-
-// Helper to detect LinkedIn's in-app browser and iOS devices
-function detectLinkedInBrowser(): boolean {
-  if (typeof window !== 'undefined') {
-    const userAgent = navigator.userAgent.toLowerCase();
-    
-    // iOS specific detection
-    const isIOS = /iphone|ipad|ipod/.test(userAgent);
-    const isIOSWebView = isIOS && !userAgent.includes('safari') && !userAgent.includes('crios');
-    
-    // LinkedIn app webviews often have these patterns
-    const linkedInPatterns = [
-      'linkedin',
-      'professional-services',
-      'lispeak',
-      'liapp',
-      'liwebview'
-    ];
-    
-    // Check if any LinkedIn patterns are in the user agent
-    const hasLinkedInPattern = linkedInPatterns.some(pattern => 
-      userAgent.includes(pattern)
-    );
-    
-    return (
-      // Explicit LinkedIn indicators
-      hasLinkedInPattern || 
-      
-      // iOS in-app browsers (including LinkedIn on iOS)
-      (isIOS && isIOSWebView) ||
-      
-      // Common in-app browser indicators for Android
-      (userAgent.includes('mozilla') && 
-       userAgent.includes('mobile') && 
-       !userAgent.includes('chrome') &&
-       !userAgent.includes('safari'))
-    );
-  }
-  return false;
-}
 
 export default function TermDetail() {
   const [slugMatch, slugParams] = useRoute("/term/:slug");
@@ -73,7 +37,7 @@ export default function TermDetail() {
   
   // Detect LinkedIn browser once component mounts
   useEffect(() => {
-    setIsLinkedInBrowser(detectLinkedInBrowser());
+    setIsLinkedInBrowser(isInAppBrowser());
   }, []);
 
   // Determine if we're using a slug or ID
@@ -92,6 +56,9 @@ export default function TermDetail() {
     queryKey: [apiEndpoint],
     enabled: !!apiEndpoint,
   });
+
+  // An entry with no definition yet does not count as one of the free terms
+  const limit = useReaderLimit(term && !isPlaceholder(term) ? term.slug : undefined);
 
   // Initialize local vote counts from term data when it loads
   useEffect(() => {
@@ -283,6 +250,15 @@ export default function TermDetail() {
           <div>
             <div>
               <div>
+                {limit.locked ? (
+                  <SignInCard definition={term.definition} url={canonicalUrl} />
+                ) : limit.checking ? (
+                  <div className="space-y-3" aria-busy="true">
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-2/3" />
+                  </div>
+                ) : (
                 <div className={cn(
                   "prose prose-lg max-w-none",
                   isLinkedInBrowser && "text-base"
@@ -320,6 +296,12 @@ export default function TermDetail() {
                     }}
                   />
                 </div>
+                )}
+                {!limit.isLoading && !limit.isLoggedIn && !limit.locked && limit.position >= FREE_TERMS - 1 && (
+                  <p className="mt-8 rounded-[10px] bg-muted px-5 py-4 text-base">
+                    This is term {limit.position} of {FREE_TERMS} that you can read without signing in.
+                  </p>
+                )}
               </div>
               
               {/* Current/Legacy references */}
@@ -366,7 +348,7 @@ export default function TermDetail() {
               )}
 
               {/* Images section */}
-              {term.images && (
+              {term.images && !limit.locked && !limit.checking && (
                 <TermImages
                   termId={term.id}
                   images={term.images || []}
