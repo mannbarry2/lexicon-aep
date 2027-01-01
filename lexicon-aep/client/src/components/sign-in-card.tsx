@@ -57,7 +57,8 @@ export function SignInCard({ definition, onJoined }: SignInCardProps) {
 
   return (
     <div>
-      {preview && (
+      {/* A few words alone would only look like a fault */}
+      {preview.length >= 40 && (
         <p
           aria-hidden="true"
           className="select-none text-lg leading-relaxed [-webkit-mask-image:linear-gradient(#000,transparent)] [mask-image:linear-gradient(#000,transparent)]"
