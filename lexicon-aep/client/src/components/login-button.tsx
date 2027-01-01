@@ -68,7 +68,7 @@ export function LoginButton() {
                 {currentUser.displayName?.charAt(0) || currentUser.email?.charAt(0) || 'U'}
               </AvatarFallback>
             </Avatar>
-            <span className="hidden md:inline-block max-w-[120px] truncate">
+            <span className="hidden lg:inline-block max-w-[120px] truncate">
               {currentUser.displayName || currentUser.email?.split('@')[0] || 'User'}
             </span>
           </Button>

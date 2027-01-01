@@ -106,7 +106,7 @@ export default function BrowseCategories() {
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <h2 className="text-2xl md:text-[1.95rem]">Browse by category</h2>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base text-muted-foreground">
-              <span className="flex items-center gap-2"><SpeakTag /> Current name</span>
+              <span className="flex items-center gap-2"><SpeakTag /> Name in use today</span>
               <span className="flex items-center gap-2"><SpeakTag legacy /> Previous name</span>
             </div>
           </div>
