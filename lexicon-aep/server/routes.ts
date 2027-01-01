@@ -41,7 +41,13 @@ const authenticateFirebase = async (req: Request, res: Response, next: Function)
 
     try {
       const decodedToken = await auth.verifyIdToken(token);
-      
+
+      // Ignore an address that its owner has not confirmed. Google always confirms.
+      if (!decodedToken.email || !decodedToken.email_verified) {
+        req.user = undefined;
+        return next();
+      }
+
       // Always set mannbarry2@gmail.com as admin
       const isAdmin = decodedToken.email === 'mannbarry2@gmail.com';
       if (isAdmin) {
@@ -59,7 +65,8 @@ const authenticateFirebase = async (req: Request, res: Response, next: Function)
             isAdmin: true
           };
         } else {
-          req.user = user;
+          // Only the owner can change anything, whatever the database says
+          req.user = { ...user, isAdmin: false };
         }
       } else {
         // Register new user
@@ -93,14 +100,6 @@ const requireAdmin = async (req: Request, res: Response, next: Function) => {
     return res.status(403).json({ message: "Admin privileges required" });
   }
 
-  next();
-};
-
-// Auth middleware - allows any signed-in user
-const requireAuth = async (req: Request, res: Response, next: Function) => {
-  if (!req.user) {
-    return res.status(401).json({ message: "Authentication required" });
-  }
   next();
 };
 
@@ -1031,7 +1030,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/terms", requireAuth, validateBody(createTermSchema), async (req, res) => {
+  app.post("/api/terms", requireAdmin,validateBody(createTermSchema), async (req, res) => {
     try {
       // Check if a term with this name already exists
       const existingTerm = await storage.getTermByName(req.body.name);
@@ -1073,7 +1072,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/terms/:id", requireAuth, validateBody(updateTermSchema), async (req, res) => {
+  app.patch("/api/terms/:id", requireAdmin,validateBody(updateTermSchema), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -1301,8 +1300,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Image upload endpoint with Firebase Storage (requires login)
-  app.post("/api/terms/:id/images", requireAuth, upload.single('image'), async (req, res) => {
+  // Image upload endpoint with Firebase Storage (admin only)
+  app.post("/api/terms/:id/images", requireAdmin,upload.single('image'), async (req, res) => {
     try {
       const termId = parseInt(req.params.id);
       if (isNaN(termId)) {
@@ -1393,8 +1392,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Update image caption (requires login)
-  app.patch("/api/images/:id/caption", requireAuth, async (req, res) => {
+  // Update image caption (admin only)
+  app.patch("/api/images/:id/caption", requireAdmin,async (req, res) => {
     try {
       const imageId = parseInt(req.params.id);
       if (isNaN(imageId)) {

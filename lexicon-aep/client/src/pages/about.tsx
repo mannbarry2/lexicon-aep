@@ -59,10 +59,6 @@ export default function About() {
               <span className="text-primary mt-1.5 flex-shrink-0">&bull;</span>
               <span>Export to PDF for offline reference.</span>
             </li>
-            <li className="flex gap-3">
-              <span className="text-primary mt-1.5 flex-shrink-0">&bull;</span>
-              <span>An open contribution model &mdash; sign in with Google to submit a new term or refine an existing one.</span>
-            </li>
           </ul>
         </section>
 

@@ -57,12 +57,12 @@ function App() {
               </ProtectedRoute>
             </Route>
             <Route path="/add-word">
-              <ProtectedRoute>
+              <ProtectedRoute adminOnly={true}>
                 <AddWord />
               </ProtectedRoute>
             </Route>
             <Route path="/edit-meaning">
-              <ProtectedRoute>
+              <ProtectedRoute adminOnly={true}>
                 <EditMeaning />
               </ProtectedRoute>
             </Route>

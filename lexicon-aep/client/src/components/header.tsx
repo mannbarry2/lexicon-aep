@@ -9,7 +9,6 @@ import { useSearch } from '@/hooks/use-search';
 import { useQuery } from '@tanstack/react-query';
 import { LoginButton } from '@/components/login-button';
 import { useFirebaseAuth } from '@/hooks/use-firebase-auth';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { 
   Command,
   CommandEmpty,
@@ -26,8 +25,7 @@ export function Header() {
   const { searchQuery, setSearchQuery, performSearch } = useSearch();
   const [searchInput, setSearchInput] = useState(searchQuery);
   const [searchOpen, setSearchOpen] = useState(false);
-  const { currentUser, isAdmin, googleSignIn } = useFirebaseAuth();
-  const isLoggedIn = !!currentUser;
+  const { isAdmin } = useFirebaseAuth();
   
   // Fetch terms for search suggestions
   const { data: terms = [] } = useQuery<{id: number, name: string, slug: string}[]>({
@@ -191,29 +189,8 @@ export function Header() {
                   // Skip "Admin Only" link if showing in main navigation (it's in the user dropdown now)
                   if (item.href === '/admin') return null;
 
-                  // Hide admin-only "Categories" link from non-admins
-                  if (item.href === '/manage-categories' && !isAdmin) return null;
-
-                  // "Add Term" requires login: show greyed with sign-in prompt for anon
-                  if (item.href === '/add-word' && !isLoggedIn) {
-                    return (
-                      <TooltipProvider key={item.href} delayDuration={150}>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <button
-                              onClick={() => googleSignIn()}
-                              className="flex items-center text-mist hover:text-turquoise font-semibold cursor-pointer whitespace-nowrap"
-                              aria-label="Sign in to add a term"
-                            >
-                              <item.icon className="mr-2 h-5 w-5" />
-                              <span>{item.name}</span>
-                            </button>
-                          </TooltipTrigger>
-                          <TooltipContent>Sign in to add a term</TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    );
-                  }
+                  // Only the owner can add terms or change categories
+                  if (!isAdmin) return null;
 
                   return (
                     <Link
@@ -303,22 +280,7 @@ export function Header() {
                   <nav className="flex flex-col space-y-4 mt-2">
                     {navItems.map((item) => {
                       if (item.href === '/admin') return null;
-                      if (item.href === '/manage-categories' && !isAdmin) return null;
-
-                      if (item.href === '/add-word' && !isLoggedIn) {
-                        return (
-                          <button
-                            key={item.href}
-                            onClick={() => { setOpen(false); googleSignIn(); }}
-                            className="px-3 py-3 rounded-md text-lg font-semibold flex items-center text-muted-foreground hover:bg-accent text-left"
-                            aria-label="Sign in to add a term"
-                          >
-                            <item.icon className="mr-2 h-5 w-5 text-muted-foreground" />
-                            {item.name}
-                            <span className="ml-2 text-base font-normal">(sign in first)</span>
-                          </button>
-                        );
-                      }
+                      if (!isAdmin) return null;
 
                       return (
                         <Link

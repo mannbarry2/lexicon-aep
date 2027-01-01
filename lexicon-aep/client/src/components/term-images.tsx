@@ -281,15 +281,15 @@ export function TermImages({ termId, images, isAdmin, isLoggedIn }: TermImagesPr
     setImageViewerOpen(true);
   };
 
-  if (images.length === 0 && !isLoggedIn) {
-    return null; // Anonymous users with no images on this term see nothing.
+  if (images.length === 0 && !isAdmin) {
+    return null; // Visitors see nothing when a term has no images.
   }
 
   return (
     <div className="mt-8 pt-6 border-t border-gray-200">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-lg font-semibold text-gray-900">Images</h3>
-        {isLoggedIn && (
+        {isAdmin && (
           <Button
             onClick={() => setUploadDialogOpen(true)}
             className="bg-ink text-white hover:bg-panel border-0"
@@ -362,7 +362,7 @@ export function TermImages({ termId, images, isAdmin, isLoggedIn }: TermImagesPr
                   <p className="text-sm text-gray-600">{image.caption}</p>
                 </div>
               )}
-              {isLoggedIn && (
+              {isAdmin && (
                 <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex space-x-1">
                   <Button
                     size="icon"

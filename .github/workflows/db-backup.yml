@@ -4,12 +4,34 @@ on:
   schedule:
     - cron: '0 3 * * *'
   workflow_dispatch:
+    inputs:
+      test_alert:
+        description: 'Fail on purpose, to check that the alert email arrives'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  # To open and close the alert issue
+  issues: write
+  # To keep this schedule switched on
+  actions: write
 
 jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ALERT_TITLE: Database backup needs attention
     steps:
+      # GitHub switches off a schedule after 60 days with no changes to the code.
+      # That stopped the backups in July 2026. Switching it on again each night
+      # starts the 60 days over.
+      - name: Keep this schedule switched on
+        run: gh workflow enable db-backup.yml
+
       - name: Install PostgreSQL 17 client
         run: |
           sudo install -d /usr/share/postgresql-common/pgdg
@@ -30,6 +52,14 @@ jobs:
             --file="${{ steps.filename.outputs.name }}" "$DATABASE_URL"
           ls -lh "${{ steps.filename.outputs.name }}"
 
+      # A file that exists is not enough: it must hold the terms
+      - name: Check the backup
+        run: |
+          terms=$(/usr/lib/postgresql/17/bin/pg_restore --data-only --table=terms --file=- "${{ steps.filename.outputs.name }}" \
+            | awk '/^COPY /{on=1;next} /^\\\.$/{on=0} on{n++} END{print n+0}')
+          echo "Terms in the backup: $terms"
+          test "$terms" -ge 100
+
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
         with:
@@ -40,3 +70,28 @@ jobs:
         with:
           path: ${{ steps.filename.outputs.name }}
           destination: ${{ secrets.FIREBASE_PROJECT_ID }}.firebasestorage.app/db-backups
+
+      - name: Fail on purpose
+        if: ${{ inputs.test_alert }}
+        run: exit 1
+
+      # GitHub emails the owner when an issue is assigned to them
+      - name: Email the owner
+        if: failure()
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          text="The Lexicon database backup did not finish on $(date -u '+%-d %B %Y at %H:%M') UTC. Details: $RUN_URL"
+          open=$(gh issue list --state open --search "in:title \"$ALERT_TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$text"
+          else
+            gh issue create --title "$ALERT_TITLE" --body "$text" --assignee "$GITHUB_REPOSITORY_OWNER"
+          fi
+
+      - name: Close the alert once the backup works again
+        if: success()
+        run: |
+          for number in $(gh issue list --state open --search "in:title \"$ALERT_TITLE\"" --json number --jq '.[].number'); do
+            gh issue close "$number" --comment "The backup is working again."
+          done
