@@ -6,7 +6,7 @@
  * Settings come from data- attributes on the script tag, or from window.bmNoticeConfig:
  *   policy  address of the privacy policy
  *   tools   what measures visits: any of "google,adobe,cja"
- *   report  address of a public report on the site's tags (optional)
+ *   report  address of a page about the site's ObservePoint report (optional)
  *
  * The bm_notice cookie remembers for six months that the notice was closed, and the language.
  */
@@ -157,7 +157,7 @@
         el("div", { class: "words" }, [
           el("h2", { id: "bm-title", text: t.title }),
           el("p", { text: t.body.replace("%s", list(t.and)) + " " }, [el("a", { href: POLICY, text: t.policy })]),
-          REPORT ? el("p", { class: "report" }, [el("a", { href: REPORT, target: "_blank", rel: "noopener", text: t.report })]) : null,
+          REPORT ? el("p", { class: "report" }, [el("a", { href: REPORT, text: t.report })]) : null,
         ]),
         el("button", { type: "button", class: "btn", text: t.ok, onclick: close }),
       ])
