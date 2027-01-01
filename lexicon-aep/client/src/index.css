@@ -172,10 +172,16 @@
   }
 
   /* Long-form term definition reading styles */
+  /* The typography plugin puts backticks around code. Entries use plain code style. */
+  .term-definition code::before,
+  .term-definition code::after {
+    content: none !important;
+  }
+
   .term-definition p {
     margin-bottom: 1em !important;
     line-height: 1.65 !important;
-    font-size: 1rem !important;
+    font-size: 1.125rem !important;
     text-align: left !important;
     color: hsl(var(--foreground)) !important;
   }
@@ -189,6 +195,7 @@
 
   .term-definition li {
     margin-bottom: 0.6em !important;
+    font-size: 1.125rem !important;
     line-height: 1.6 !important;
     position: relative !important;
   }
