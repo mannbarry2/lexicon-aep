@@ -40,8 +40,27 @@ export function serveStatic(app: Express) {
       `Could not find the build directory: ${distPath}, make sure to build the client first`,
     );
   }
-  app.use(express.static(distPath));
+  // Files in /assets have a hash in their name, so they never change.
+  app.use(
+    "/assets",
+    express.static(path.join(distPath, "assets"), { immutable: true, maxAge: "1y" }),
+    // A missing file must be a 404. Sending index.html here leaves the page
+    // stuck on its loading screen.
+    (_req, res) => {
+      res.status(404).end();
+    },
+  );
+  app.use(express.static(distPath, { index: false }));
+
+  // Never let a browser reuse an old index.html. The hosting gives every
+  // build the same file date, so the default ETag can be the same for two
+  // different builds, and the old page then asks for files that are gone.
   app.use("*", (_req, res) => {
-    res.sendFile(path.resolve(distPath, "index.html"));
+    res.sendFile(path.resolve(distPath, "index.html"), {
+      etag: false,
+      lastModified: false,
+      cacheControl: false,
+      headers: { "Cache-Control": "no-store, must-revalidate" },
+    });
   });
 }
