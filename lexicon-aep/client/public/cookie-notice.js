@@ -5,7 +5,8 @@
  *
  * Settings come from data- attributes on the script tag, or from window.bmNoticeConfig:
  *   policy  address of the privacy policy
- *   tools   what measures visits: "google" or "google,adobe"
+ *   tools   what measures visits: any of "google,adobe,cja"
+ *   report  address of a public report on the site's tags (optional)
  *
  * The bm_notice cookie remembers for six months that the notice was closed, and the language.
  */
@@ -16,7 +17,8 @@
   var setting = function (name) { return (script && script.getAttribute("data-" + name)) || config[name]; };
   var POLICY = setting("policy") || "/privacy";
   var TOOLS = (setting("tools") || "google").split(",");
-  var NAMES = { google: "Google Analytics", adobe: "Adobe Experience Platform" };
+  var REPORT = setting("report");
+  var NAMES = { google: "Google Analytics", adobe: "Adobe Experience Platform", cja: "Customer Journey Analytics" };
   var SIX_MONTHS = 60 * 60 * 24 * 182;
 
   var TEXT = {
@@ -25,6 +27,7 @@
       title: "Cookies on this site",
       body: "This site uses cookies. They let %s measure visits and the pages read. You can block cookies in your browser settings.",
       policy: "Privacy policy",
+      report: "See what runs on this site in the ObservePoint report",
       and: " and ",
       ok: "OK",
       language: "Language",
@@ -33,9 +36,10 @@
       name: "עברית",
       rtl: true,
       title: "קובצי Cookie באתר זה",
-      body: "האתר משתמש בקובצי Cookie. הם מאפשרים ל-%s למדוד ביקורים ואת העמודים שנקראו. אפשר לחסום קובצי Cookie בהגדרות הדפדפן.",
+      body: "האתר משתמש בקובצי Cookie. הכלים המודדים ביקורים ואת העמודים שנקראו: %s. אפשר לחסום קובצי Cookie בהגדרות הדפדפן.",
       policy: "מדיניות פרטיות",
-      and: " ול-",
+      report: "מה פועל באתר: הדוח של ObservePoint",
+      and: " ו-",
       ok: "הבנתי",
       language: "שפה",
     },
@@ -44,6 +48,7 @@
       title: "Briosgaidean air an làrach seo",
       body: "Tha an làrach seo a’ cleachdadh bhriosgaidean. Leotha, bidh %s a’ tomhas thadhalan agus nan duilleagan a thèid a leughadh. Faodaidh tu briosgaidean a bhacadh ann an roghainnean a’ bhrabhsair agad.",
       policy: "Poileasaidh prìobhaideachd",
+      report: "Faic dè tha a’ ruith air an làrach seo ann an aithisg ObservePoint",
       and: " agus ",
       ok: "Ceart gu leòr",
       language: "Cànan",
@@ -53,6 +58,7 @@
       title: "Cookie trên trang web này",
       body: "Trang web này sử dụng cookie. Nhờ đó, %s đo lường lượt truy cập và các trang được đọc. Bạn có thể chặn cookie trong phần cài đặt của trình duyệt.",
       policy: "Chính sách quyền riêng tư",
+      report: "Xem những gì đang chạy trên trang web này trong báo cáo ObservePoint",
       and: " và ",
       ok: "Đã hiểu",
       language: "Ngôn ngữ",
@@ -91,6 +97,7 @@
     "p{margin:0;color:#DDE1E4;max-width:72ch}" +
     "a{color:#2CCBEE;text-decoration:underline;text-underline-offset:3px;font-weight:600}" +
     "a:hover{color:#fff}" +
+    ".report{margin-top:8px}" +
     ".langs{display:flex;flex-wrap:wrap;gap:2px 4px;flex:1 0 100%;margin:-4px -10px -6px}" +
     ".langs button{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 10px;min-height:36px;font-size:15px;color:#B9BFC5;border-radius:6px}" +
     ".langs button:hover{color:#fff}" +
@@ -108,8 +115,15 @@
       else if (key === "onclick") node.addEventListener("click", props[key]);
       else node.setAttribute(key, props[key]);
     });
-    (children || []).forEach(function (child) { node.appendChild(child); });
+    (children || []).forEach(function (child) { if (child) node.appendChild(child); });
     return node;
+  }
+
+  /** "A", "A and B", or "A, B and C" */
+  function list(and) {
+    var names = TOOLS.map(function (tool) { return NAMES[tool]; });
+    var last = names.pop();
+    return names.length ? names.join(", ") + and + last : last;
   }
 
   var lang = fromBrowser();
@@ -142,7 +156,8 @@
         })),
         el("div", { class: "words" }, [
           el("h2", { id: "bm-title", text: t.title }),
-          el("p", { text: t.body.replace("%s", TOOLS.map(function (tool) { return NAMES[tool]; }).join(t.and)) + " " }, [el("a", { href: POLICY, text: t.policy })]),
+          el("p", { text: t.body.replace("%s", list(t.and)) + " " }, [el("a", { href: POLICY, text: t.policy })]),
+          REPORT ? el("p", { class: "report" }, [el("a", { href: REPORT, target: "_blank", rel: "noopener", text: t.report })]) : null,
         ]),
         el("button", { type: "button", class: "btn", text: t.ok, onclick: close }),
       ])
