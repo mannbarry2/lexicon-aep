@@ -11,8 +11,8 @@ import About from "@/pages/about";
 import Privacy from "@/pages/privacy";
 import AdminPage from "@/pages/admin";
 import NotFound from "@/pages/not-found";
-import { useEffect } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
+import { HOME_DESCRIPTION, HOME_TITLE, PAGE_META, SITE_NAME, SITE_URL, SOCIAL_IMAGE } from "@shared/seo";
 import { SearchProvider } from "@/hooks/use-search";
 import { ErrorDialogProvider } from "@/hooks/use-error-dialog";
 import Helmet from "react-helmet";
@@ -20,34 +20,33 @@ import { AuthProvider } from "@/hooks/use-firebase-auth";
 import { ProtectedRoute } from "@/components/protected-route";
 
 function App() {
-  const [location, setLocation] = useLocation();
-
-  // Redirect to Browse Categories as the default landing page
-  useEffect(() => {
-    if (location === "/categories") {
-      // We're already at the categories page, no need to navigate
-    } else if (location === "/" || location === "") {
-      setLocation("/categories");
-    }
-  }, [location]);
+  const [location] = useLocation();
+  const search = useSearch();
+  const home = location === "/" || location === "/categories";
+  const page = home ? Number(new URLSearchParams(search).get("page")) || 1 : 1;
+  const homeTitle = page > 1 ? `${HOME_TITLE}, page ${page}` : HOME_TITLE;
+  const title = PAGE_META[location]?.title ?? (home ? homeTitle : SITE_NAME);
+  const description = PAGE_META[location]?.description ?? HOME_DESCRIPTION;
+  const url = `${SITE_URL}${home ? (page > 1 ? `/?page=${page}` : "/") : location}`;
 
   return (
     <ErrorDialogProvider>
       <AuthProvider>
         <SearchProvider>
           <Helmet>
-            <title>Adobe AEP Lexicon | The definitive terminology guide for Adobe Experience Platform</title>
-            <meta name="description" content="A comprehensive dictionary of Adobe Experience Platform terms, definitions, and concepts maintained by the AEP community." />
-            <meta property="og:site_name" content="Adobe AEP Lexicon" />
-            <meta property="og:title" content="Adobe AEP Lexicon" />
-            <meta property="og:description" content="The definitive terminology guide for Adobe Experience Platform" />
+            <title>{title}</title>
+            <meta name="description" content={description} />
+            <link rel="canonical" href={url} />
+            <meta property="og:site_name" content={SITE_NAME} />
+            <meta property="og:title" content={title} />
+            <meta property="og:description" content={description} />
             <meta property="og:type" content="website" />
-            <meta property="og:url" content="https://lexiconaep.barrymann.com" />
-            <meta property="og:image" content="https://lexiconaep.barrymann.com/logo-social.png" />
-            <meta name="twitter:card" content="summary" />
-            <meta name="twitter:title" content="Adobe AEP Lexicon" />
-            <meta name="twitter:description" content="The definitive terminology guide for Adobe Experience Platform" />
-            <meta name="twitter:image" content="https://lexiconaep.barrymann.com/logo-social.png" />
+            <meta property="og:url" content={url} />
+            <meta property="og:image" content={SOCIAL_IMAGE} />
+            <meta name="twitter:card" content="summary_large_image" />
+            <meta name="twitter:title" content={title} />
+            <meta name="twitter:description" content={description} />
+            <meta name="twitter:image" content={SOCIAL_IMAGE} />
           </Helmet>
           <Switch>
             <Route path="/" component={BrowseCategories} />

@@ -197,7 +197,7 @@ export function TermCard({ term }: TermCardProps) {
             <h4 className="text-sm font-semibold text-muted-foreground md:text-sm">
               Previously known as
             </h4>
-            <div className="mt-2 space-y-2">
+            <div className="mt-2 flex flex-wrap gap-2">
               {term.legacyNames.map((legacy) => (
                 <a
                   key={legacy.id}

@@ -6,4 +6,6 @@ import * as schema from "@shared/schema";
 const connectionString = process.env.DATABASE_URL;
 console.log('Using Neon PostgreSQL database connection.');
 export const pool = new pg.Pool({ connectionString });
+// The database goes to sleep when idle and drops its connections. Without this, that stops the whole server.
+pool.on('error', (error) => console.error('Idle database connection closed:', error.message));
 export const db = drizzle(pool, { schema });

@@ -1,3 +1,4 @@
+import { ABOUT_MISSION } from "@shared/seo";
 import { Layout } from "@/components/layout";
 import { PageBand } from "@/components/page-band";
 
@@ -29,11 +30,7 @@ export default function About() {
             Mission
           </h2>
           <p className="text-lg text-foreground leading-relaxed">
-            To build a comprehensive, accurate, and approachable reference for Adobe
-            Experience Platform &mdash; one that helps practitioners, developers, and
-            newcomers navigate an extensive product ecosystem with confidence. Each
-            entry is individually written and curated, with current and legacy
-            terminology clearly distinguished.
+            {ABOUT_MISSION}
           </p>
         </section>
 

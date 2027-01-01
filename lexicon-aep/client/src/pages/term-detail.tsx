@@ -15,26 +15,9 @@ import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
 import { TermImages } from "@/components/term-images";
-import { MetaTags } from "@/components/meta-tags";
 import { ShareButtons } from "@/components/share-buttons";
 import { Helmet } from 'react-helmet';
-
-// Utility function to strip HTML tags for meta descriptions
-const stripHtml = (html: string): string => {
-  // First replace common entity codes
-  const withoutEntities = html
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
-    
-  // Then strip all HTML tags
-  return withoutEntities.replace(/<\/?[^>]+(>|$)/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-};
+import { SITE_NAME, SITE_URL, SOCIAL_IMAGE, isPlaceholder, plainText, termDescription, termTitle } from "@shared/seo";
 
 // Helper to detect LinkedIn's in-app browser and iOS devices
 function detectLinkedInBrowser(): boolean {
@@ -168,19 +151,24 @@ export default function TermDetail() {
     setLocation(`/edit-meaning?term=${term.id}`);
   };
 
-  if (isError) {
+  // A failed refresh must not replace a page that is already showing
+  if (isError && !term) {
     return (
       <Layout>
+        <Helmet>
+          <title>{`Term not found | ${SITE_NAME}`}</title>
+          <meta name="robots" content="noindex" />
+        </Helmet>
         <div className="py-10">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-2xl font-bold text-foreground">Term not found</h2>
+            <h1 className="text-2xl font-bold text-foreground">Term not found</h1>
             <p className="mt-2 text-muted-foreground">The term you're looking for doesn't exist or has been removed.</p>
             <Button
               onClick={() => setLocation("/")}
               className="mt-4"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Termbase
+              Browse all terms
             </Button>
           </div>
         </div>
@@ -228,83 +216,35 @@ export default function TermDetail() {
     );
   }
 
-  // Create canonical and image URLs for metadata
-  // Always use production URL for LinkedIn sharing
-  const productionBaseUrl = "https://lexiconaep.barrymann.com";
-  const canonicalUrl = `${productionBaseUrl}/term/${term.slug}`;
-  
-  // Prepare image URL - LinkedIn requires absolute URLs
-  let termImageUrl;
-  if (term.images && term.images.length > 0) {
-    // First check if we have a Firebase URL
-    if (term.images[0] && term.images[0].firebaseUrl) {
-      termImageUrl = term.images[0].firebaseUrl;
-      console.log("Using Firebase image URL for metadata:", termImageUrl);
-    }
-    // Fall back to local storage if no Firebase URL
-    else if (term.images[0] && term.images[0].filename) {
-      termImageUrl = `${productionBaseUrl}/uploads/${term.images[0].filename}`;
-      console.log("Using local term image for metadata:", termImageUrl);
-    } else {
-      termImageUrl = `${productionBaseUrl}/logo-social.png`;
-      console.log("Using default logo (no valid term image found)");
-    }
-  } else {
-    termImageUrl = `${productionBaseUrl}/logo-social.png`;
-    console.log("Using default logo (no images array)");
-  }
-  
-  // Log image URL for debugging
-  console.log("Term image URL for metadata:", termImageUrl);
-  
-  // LinkedIn share URL
-  const linkedInShareUrl = `${productionBaseUrl}/term/${term.slug}`;
-  console.log("LinkedIn share URL:", linkedInShareUrl);
+  const canonicalUrl = `${SITE_URL}/term/${term.slug}`;
+  const firstImage = term.images?.[0];
+  const termImageUrl =
+    firstImage?.firebaseUrl ||
+    (firstImage?.filename ? `${SITE_URL}/uploads/${firstImage.filename}` : SOCIAL_IMAGE);
+  const title = termTitle(term.name);
+  const description = termDescription(term);
 
   return (
     <Layout>
+      {/* The server sends the same tags for robots that do not run scripts (server/seo-render.ts) */}
       <Helmet>
-        {/* Basic tags */}
-        <title>{term.name} | Adobe AEP Lexicon</title>
-        <meta name="description" content={stripHtml(term.definition).slice(0, 160)} />
+        <title>{title}</title>
+        <meta name="description" content={description} />
         <link rel="canonical" href={canonicalUrl} />
-        
-        {/* LinkedIn specific OpenGraph tags - enhanced for better sharing */}
-        <meta property="og:title" content={`${term.name} | Adobe AEP Lexicon`} />
-        <meta property="og:description" content={stripHtml(term.definition).slice(0, 160)} />
-        <meta property="og:url" content={canonicalUrl} />
+        {isPlaceholder(term) && <meta name="robots" content="noindex" />}
+        <meta property="og:site_name" content={SITE_NAME} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
         <meta property="og:type" content="article" />
-        <meta property="og:site_name" content="Adobe AEP Lexicon" />
+        <meta property="og:url" content={canonicalUrl} />
         <meta property="og:image" content={termImageUrl} />
-        <meta property="og:image:secure_url" content={termImageUrl} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content={`Image for ${term.name}`} />
-        <meta property="og:image:type" content="image/png" />
-        
-        {/* Additional LinkedIn-specific tags */}
-        <meta name="author" content="Adobe AEP Lexicon" />
-        <meta property="article:published_time" content={new Date(term.updatedAt).toISOString()} />
-        <meta name="format-detection" content="telephone=no" />
-        <meta name="skype_toolbar" content="skype_toolbar_parser_compatible" />
-        <meta name="linkedin:optimizebrowser" content="true" />
-        
-        {/* Twitter Card tags */}
-        <meta name="twitter:card" content={termImageUrl ? "summary_large_image" : "summary"} />
-        <meta name="twitter:title" content={term.name} />
-        <meta name="twitter:description" content={stripHtml(term.definition).slice(0, 160)} />
+        <meta property="og:image:alt" content={title} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={termImageUrl} />
+        <meta name="format-detection" content="telephone=no" />
       </Helmet>
-      
-      {/* Keep MetaTags for other pages */}
-      <MetaTags
-        title={term.name}
-        description={stripHtml(term.definition).slice(0, 160)}
-        canonical={canonicalUrl}
-        image={termImageUrl}
-        type="article"
-        twitterCard={termImageUrl ? "summary_large_image" : "summary"}
-      />
       <PageBand narrow>
         <button
           type="button"
@@ -423,7 +363,7 @@ export default function TermDetail() {
 
               {!term.isLegacy && term.legacyNames && term.legacyNames.length > 0 && (
                 <div className="mt-8 rounded-[10px] border border-border bg-muted p-6">
-                  <p className="text-base text-muted-foreground">This used to be called</p>
+                  <p className="text-base text-muted-foreground">Previously known as</p>
                   <div className="mt-3 flex flex-wrap gap-3">
                     {term.legacyNames.map((legacy) => (
                       <a
@@ -458,7 +398,7 @@ export default function TermDetail() {
                 <ShareButtons 
                   title={`${term.name} | AEP Lexicon`}
                   url={canonicalUrl}
-                  description={stripHtml(term.definition)}
+                  description={plainText(term.definition)}
                 />
               </div>
               

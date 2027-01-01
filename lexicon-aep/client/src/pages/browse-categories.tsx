@@ -10,12 +10,12 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageBand, SpeakTag } from "@/components/page-band";
+import { firstTerms } from "@/lib/page-data";
+import { FEATURED_TERM_IDS, PAGE_SIZE } from "@shared/seo";
 
 export default function BrowseCategories() {
   const { searchQuery } = useSearch();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  // Featured term IDs for Words of the Week section
-  const featuredTermIds = [83, 81]; // Merchandising eVars and ACS Data Collection
   
   // Fetch all categories
   const { data: categories, isLoading: isLoadingCategories } = useQuery<Category[]>({
@@ -24,11 +24,11 @@ export default function BrowseCategories() {
   
   // Fetch featured terms for Words of the Week
   const { data: featuredTerms, isLoading: isLoadingFeatured } = useQuery<TermWithMetadata[]>({
-    queryKey: ["/api/terms/by-ids", { ids: featuredTermIds }],
+    queryKey: ["/api/terms/by-ids", { ids: FEATURED_TERM_IDS }],
     queryFn: async () => {
       // Fetch each term individually since we don't have a bulk fetch endpoint
       const terms = await Promise.all(
-        featuredTermIds.map(async (id) => {
+        FEATURED_TERM_IDS.map(async (id) => {
           const response = await fetch(`/api/terms/${id}`);
           if (!response.ok) {
             throw new Error(`Failed to fetch term ${id}`);
@@ -41,7 +41,7 @@ export default function BrowseCategories() {
   });
 
   // Fetch terms by category
-  const { data: terms, isLoading: isLoadingTerms } = useQuery<TermWithMetadata[]>({
+  const { data: terms, isLoading: isLoadingTerms, isPlaceholderData } = useQuery<TermWithMetadata[]>({
     queryKey: [
       "/api/terms/by-category", 
       { 
@@ -50,7 +50,10 @@ export default function BrowseCategories() {
       }
     ],
     // Ensure query runs on initial load with all categories
-    enabled: true
+    enabled: true,
+    // The first page came with the HTML, so show it while the full list loads
+    placeholderData: () =>
+      !selectedCategory && !searchQuery && pageFromUrl() === 1 ? firstTerms?.terms : undefined,
   });
 
   return (
@@ -161,6 +164,7 @@ export default function BrowseCategories() {
                   isLoading={isLoadingTerms} 
                   categoryName="All Categories"
                   categoryId={undefined}
+                  total={isPlaceholderData ? firstTerms?.total : undefined}
                 />
               </TabsContent>
 
@@ -192,7 +196,6 @@ export default function BrowseCategories() {
 }
 
 const PAGE_SIZE_MOBILE = 5;
-const PAGE_SIZE = 12;
 
 function pageFromUrl() {
   const page = parseInt(new URLSearchParams(window.location.search).get("page") ?? "1", 10);
@@ -258,9 +261,11 @@ interface CategoryContentProps {
   isLoading: boolean;
   categoryName: string;
   categoryId?: number;
+  /** How many terms there are, when `terms` holds only the first page. */
+  total?: number;
 }
 
-function CategoryContent({ terms, isLoading, categoryName, categoryId }: CategoryContentProps) {
+function CategoryContent({ terms, isLoading, categoryName, categoryId, total }: CategoryContentProps) {
   const pageSize = useIsMobile() ? PAGE_SIZE_MOBILE : PAGE_SIZE;
   const { searchQuery } = useSearch();
   const [page, setPage] = useState(pageFromUrl);
@@ -339,7 +344,8 @@ function CategoryContent({ terms, isLoading, categoryName, categoryId }: Categor
     console.log(`Client-side filtering by name: ${categoryName} - found ${filteredTerms.length} terms`);
   }
 
-  const pageCount = Math.max(1, Math.ceil(filteredTerms.length / pageSize));
+  const count = total ?? filteredTerms.length;
+  const pageCount = Math.max(1, Math.ceil(count / pageSize));
   const current = Math.min(page, pageCount);
   const first = (current - 1) * pageSize;
   const shown = filteredTerms.slice(first, first + pageSize);
@@ -372,8 +378,8 @@ function CategoryContent({ terms, isLoading, categoryName, categoryId }: Categor
       )}
       <div className="mt-4 text-center text-base text-muted-foreground">
         {pageCount > 1
-          ? `Showing ${first + 1} to ${first + shown.length} of ${filteredTerms.length} terms`
-          : `${filteredTerms.length} ${filteredTerms.length === 1 ? "term" : "terms"}`}
+          ? `Showing ${first + 1} to ${first + shown.length} of ${count} terms`
+          : `${count} ${count === 1 ? "term" : "terms"}`}
       </div>
     </div>
   );

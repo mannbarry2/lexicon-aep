@@ -1,7 +1,10 @@
 import "dotenv/config";
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
+import compression from "compression";
 import { serveStatic, log } from "./static";
+import { seoMiddleware } from "./seo-pages";
+import { seoCache } from "./seo-data";
 import fs from 'fs';
 import path from 'path';
 
@@ -17,6 +20,8 @@ if (!fs.existsSync(uploadsDir)) {
 }
 
 const app = express();
+app.use(compression());
+app.use(seoMiddleware(seoCache));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 

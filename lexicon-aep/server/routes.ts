@@ -8,7 +8,7 @@ import { users, categories, termCategories, terms } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
-import { isSocialMediaCrawler, isLinkedInBot, isWhatsAppCrawler, generateMetaTagsHtml } from "./social-crawler";
+import { isSocialMediaCrawler, isLinkedInBot, isWhatsAppCrawler } from "./social-crawler";
 
 // Extend Express Request to include user property
 interface Request extends ExpressRequest {
@@ -1737,72 +1737,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Error handling social preview redirect:', error);
       res.status(500).send('Error redirecting to term page');
     }
-  });
-
-  // Serve direct HTML for social media crawlers requesting term pages
-  app.get('/term/:slug', async (req, res, next) => {
-    const userAgent = req.get('user-agent') || '';
-    
-    // Only intercept requests from LinkedIn/social crawlers
-    if (isSocialMediaCrawler(req)) {
-      const slug = req.params.slug;
-      console.log(`Social crawler detected visiting term/${slug}:`, userAgent);
-      
-      try {
-        // Generate HTML directly for the crawler
-        const html = await generateMetaTagsHtml(`/term/${slug}`);
-        
-        if (html) {
-          // Add headers to prevent caching for social media crawlers
-          // This helps with testing and ensures fresh content is always shown
-          if (isWhatsAppCrawler(req)) {
-            console.log("WhatsApp crawler detected visiting term:", slug);
-            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-            res.setHeader('Pragma', 'no-cache');
-            res.setHeader('Expires', '0');
-          } else if (isLinkedInBot(req)) {
-            console.log("LinkedIn crawler detected visiting term:", slug);
-            // LinkedIn crawler-specific headers - force fresh content
-            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-            res.setHeader('Pragma', 'no-cache');
-            res.setHeader('Expires', '0');
-            res.setHeader('X-LinkedIn-Crawler', 'true');
-            res.setHeader('X-Content-Type-Options', 'nosniff');
-          } else {
-            // Other crawlers - shorter cache time
-            res.setHeader('Cache-Control', 'public, max-age=60'); // 1 minute for testing
-          }
-          
-          res.setHeader('X-Robots-Tag', 'all');
-          
-          // Log that we're serving custom HTML for the crawler
-          console.log(`Serving custom crawler HTML for term/${slug}`);
-          
-          // Send the static HTML with meta tags directly to the crawler
-          return res.send(html);
-        } else {
-          console.error(`Unable to generate HTML for crawler for term/${slug}`);
-        }
-      } catch (error) {
-        console.error("Error generating crawler HTML:", error);
-        // Fall through to normal processing if there's an error
-      }
-    }
-    
-    // For normal browsers, continue to the React app
-    next();
-  });
-
-  // Add a special handler for the main pages to detect crawlers
-  app.use('*', (req, res, next) => {
-    // Special handling for LinkedIn and other social crawlers on any page
-    if (isSocialMediaCrawler(req)) {
-      console.log("Social media crawler detected on page:", req.originalUrl);
-      // Add headers to indicate content is available for social media
-      res.setHeader('X-Robots-Tag', 'all');
-    }
-    
-    next();
   });
 
   const httpServer = createServer(app);

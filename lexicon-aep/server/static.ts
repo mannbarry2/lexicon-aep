@@ -1,7 +1,8 @@
 import express, { type Express } from "express";
 import fs from "fs";
 import path from "path";
-import { isSocialMediaCrawler, generateMetaTagsHtml } from "./social-crawler";
+import { registerPages } from "./seo-pages";
+import { seoCache } from "./seo-data";
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
@@ -14,26 +15,6 @@ export function log(message: string, source = "express") {
 }
 
 export function serveStatic(app: Express) {
-  // Crawler interception for term pages. Sits immediately before the
-  // static SPA shell so it cannot be shadowed by upstream caches or
-  // middleware that prevented the equivalent handler in routes.ts from
-  // firing. Browsers fall through to the SPA.
-  app.get("/term/:slug", async (req, res, next) => {
-    if (!isSocialMediaCrawler(req)) return next();
-    try {
-      const html = await generateMetaTagsHtml(`/term/${req.params.slug}`);
-      if (!html) return next();
-      res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-      res.setHeader("Vary", "User-Agent");
-      res.setHeader("X-Robots-Tag", "all");
-      log(`crawler OG served for /term/${req.params.slug}`, "social");
-      return res.send(html);
-    } catch (err) {
-      console.error("Crawler meta-tag generation failed:", err);
-      next();
-    }
-  });
-
   const distPath = path.resolve(import.meta.dirname, "public");
   if (!fs.existsSync(distPath)) {
     throw new Error(
@@ -50,17 +31,10 @@ export function serveStatic(app: Express) {
       res.status(404).end();
     },
   );
+  // The built file is only a template: pages are made in seo-pages.ts
+  app.get("/index.html", (_req, res) => res.redirect(301, "/"));
   app.use(express.static(distPath, { index: false }));
 
-  // Never let a browser reuse an old index.html. The hosting gives every
-  // build the same file date, so the default ETag can be the same for two
-  // different builds, and the old page then asks for files that are gone.
-  app.use("*", (_req, res) => {
-    res.sendFile(path.resolve(distPath, "index.html"), {
-      etag: false,
-      lastModified: false,
-      cacheControl: false,
-      headers: { "Cache-Control": "no-store, must-revalidate" },
-    });
-  });
+  const template = fs.readFileSync(path.join(distPath, "index.html"), "utf8");
+  registerPages(app, template, seoCache);
 }

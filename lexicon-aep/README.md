@@ -45,3 +45,17 @@ Firebase Admin SDK service account JSON should be set as `FIREBASE_SERVICE_ACCOU
 ## Deployment
 
 Designed for deployment on Render / Railway / Fly.io. See deployment notes in repository wiki.
+
+## How search engines and link previews see the pages
+
+Every visitor and every robot gets the same page, with its real text already in it. There is no separate page for robots.
+
+| File | What it does |
+|---|---|
+| `shared/seo.ts` | Titles and descriptions, used by both the server and the browser |
+| `server/seo-data.ts` | Reads all terms and keeps a copy for five minutes, or until someone makes a change |
+| `server/seo-render.ts` | Builds each page's title, description, structured data and text, plus the sitemap and robots.txt |
+| `server/seo-pages.ts` | Decides which page each address gets, including 404s |
+| `server/safe-html.ts` | Cleans a term's HTML before it goes into the page |
+
+Entries with fewer than four words are marked `noindex` and left out of the sitemap until they have a definition.
