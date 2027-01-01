@@ -1,62 +1,59 @@
-import { useState } from "react";
-import { Check, Copy, Loader2 } from "lucide-react";
+import { FormEvent, useState } from "react";
+import { Loader2 } from "lucide-react";
 import { FaGoogle } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { isInAppBrowser } from "@/lib/in-app-browser";
 import { plainText } from "@shared/seo";
 
 interface SignInCardProps {
   definition: string;
-  /** The page's own address, for readers who need to open it in another browser. */
-  url: string;
+  /** Called once the email address is saved. */
+  onJoined: () => void;
 }
 
 /** Shown in place of a definition once the free terms have been read. */
-export function SignInCard({ definition, url }: SignInCardProps) {
+export function SignInCard({ definition, onJoined }: SignInCardProps) {
   const { signIn } = useAuth();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const inApp = isInAppBrowser();
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState<"email" | "google" | null>(null);
+  const [error, setError] = useState("");
 
   // Never more than half, so that a short definition is not given away in full
   const text = plainText(definition);
   const preview = text.slice(0, Math.min(150, Math.floor(text.length / 2))).replace(/\s+\S*$/, "");
 
-  const handleSignIn = async () => {
-    setBusy(true);
-    setFailed(false);
+  const handleEmail = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy("email");
+    setError("");
+    try {
+      const response = await fetch("/api/readers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      if (response.ok) return onJoined();
+      const answer = await response.json().catch(() => null);
+      setError(answer?.message ?? "Please try again");
+    } catch {
+      setError("There is no connection. Please try again");
+    }
+    setBusy(null);
+  };
+
+  const handleGoogle = async () => {
+    setBusy("google");
+    setError("");
     try {
       await signIn();
     } catch {
-      setFailed(true);
-    } finally {
-      setBusy(false);
+      setError("Google sign-in was not completed. You can use your email address instead");
+      setBusy(null);
     }
   };
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  };
-
-  const openElsewhere = (
-    <>
-      <p className="mt-5 break-all rounded-lg border border-border bg-white px-4 py-3 text-base">{url}</p>
-      <Button
-        onClick={handleCopy}
-        className="mt-4 h-12 w-full bg-ink px-6 text-base font-bold text-white hover:bg-panel sm:w-auto"
-      >
-        {copied ? <Check className="mr-2 h-5 w-5" /> : <Copy className="mr-2 h-5 w-5" />}
-        {copied ? "Link copied" : "Copy link"}
-      </Button>
-    </>
-  );
 
   return (
     <div>
@@ -70,43 +67,63 @@ export function SignInCard({ definition, url }: SignInCardProps) {
       )}
       <section aria-labelledby="sign-in-heading" className="mt-4 rounded-[10px] border border-border bg-muted p-6 sm:p-8">
         <h2 id="sign-in-heading" className="text-2xl">
-          Sign in to keep reading
+          Continue reading, free of charge
         </h2>
-        {inApp ? (
-          <>
-            <p className="mt-3 text-lg">
-              You have read five terms. Access to the rest is free with a Google account. Google sign-in
-              needs a full browser, so please open this page in Chrome or Safari.
-            </p>
-            {openElsewhere}
-          </>
-        ) : (
-          <>
-            <p className="mt-3 text-lg">
-              You have read five terms. Sign in with a Google account for free access to the rest of the
-              Lexicon.
-            </p>
+        <p className="mt-3 text-lg">
+          You have read five terms. Enter your email address to open the rest of the Lexicon. No password is
+          needed.
+        </p>
+        <form onSubmit={handleEmail} className="mt-5">
+          <Label htmlFor="reader-email" className="text-base font-semibold">
+            Email address
+          </Label>
+          <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+            <Input
+              id="reader-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              required
+              maxLength={254}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              aria-invalid={!!error}
+              aria-describedby={error ? "reader-error" : undefined}
+              className="h-12 bg-white text-base sm:max-w-sm md:text-base"
+            />
             <Button
-              onClick={handleSignIn}
-              disabled={busy}
-              className="mt-5 h-12 w-full bg-ink px-6 text-base font-bold text-white hover:bg-panel sm:w-auto"
+              type="submit"
+              disabled={busy !== null}
+              className="h-12 bg-ink px-6 text-base font-bold text-white hover:bg-panel"
             >
-              {busy ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <FaGoogle className="mr-2 h-5 w-5" />}
-              {busy ? "Signing in" : "Sign in with Google"}
+              {busy === "email" && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
+              Continue
             </Button>
-            {failed && (
-              <div role="alert">
-                <p className="mt-4 text-base">
-                  Sign-in was not completed. Please allow pop-ups for this site and try again, or open this
-                  page in another browser.
-                </p>
-                {openElsewhere}
-              </div>
-            )}
-          </>
+          </div>
+          {error && (
+            <p id="reader-error" role="alert" className="mt-3 text-base font-semibold text-destructive">
+              {error}.
+            </p>
+          )}
+        </form>
+        {/* Google does not allow its sign-in inside apps such as LinkedIn */}
+        {!isInAppBrowser() && (
+          <p className="mt-4 text-base">
+            Or{" "}
+            <button
+              type="button"
+              onClick={handleGoogle}
+              disabled={busy !== null}
+              className="inline-flex min-h-[44px] items-center font-bold text-primary underline underline-offset-4 hover:text-foreground"
+            >
+              <FaGoogle className="mr-2 h-4 w-4" aria-hidden="true" />
+              sign in with Google
+            </button>
+          </p>
         )}
-        <p className="mt-5 text-base text-muted-foreground">
-          Your name and email address are kept with your account. See the{" "}
+        <p className="mt-4 text-base text-muted-foreground">
+          Your email address is kept to show who uses the Lexicon. See the{" "}
           <a href="/privacy" className="font-semibold underline">
             privacy policy
           </a>

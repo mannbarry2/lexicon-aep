@@ -126,8 +126,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use(authenticateFirebase);
 
   // User Routes
-  // Accounts are made by authenticateFirebase after Google sign-in. There is no open address for
-  // it, because that would tell anyone whether a given person has an account.
+  // A reader gives an email address to read more than five terms. The answer is always the same,
+  // so that nobody can use it to find out whether a given person is on the list.
+  const readerRequests = new Map<string, { count: number; since: number }>();
+  app.post("/api/readers", async (req, res) => {
+    const parsed = z.string().trim().toLowerCase().email().max(254).safeParse(req.body?.email);
+    if (!parsed.success) {
+      return res.status(400).json({ message: "Please enter a valid email address" });
+    }
+    const from = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "").split(",")[0];
+    const now = Date.now();
+    const recent = readerRequests.get(from);
+    const fresh = recent && now - recent.since < 60 * 60 * 1000;
+    if (fresh && recent.count >= 60) return res.status(429).json({ message: "Please try again later" });
+    if (readerRequests.size > 5000) readerRequests.clear();
+    readerRequests.set(from, fresh ? { ...recent, count: recent.count + 1 } : { count: 1, since: now });
+    try {
+      await db.insert(users).values({ email: parsed.data, isAdmin: false }).onConflictDoNothing();
+      res.status(204).end();
+    } catch (error) {
+      console.error("Could not save a reader:", error);
+      res.status(500).json({ message: "Please try again" });
+    }
+  });
+
+  // Who has signed up, for the owner only
+  app.get("/api/admin/readers", requireAdmin, async (_req, res) => {
+    try {
+      const rows = await db
+        .select({ email: users.email, name: users.displayName, joined: users.createdAt })
+        .from(users)
+        .where(sql`not coalesce(${users.isAdmin}, false)`)
+        .orderBy(sql`${users.createdAt} desc nulls last`);
+      res.setHeader("Cache-Control", "no-store");
+      res.json(rows);
+    } catch (error) {
+      console.error("Could not list the readers:", error);
+      res.status(500).json({ message: "Failed to list the readers" });
+    }
+  });
+
   app.get("/api/users/me", async (req, res) => {
     if (!req.user) {
       return res.status(401).json({ message: "Not authenticated" });
@@ -287,405 +325,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Generate glossary PDF
-  app.get("/api/export/pdf", async (req, res) => {
+  // The whole Lexicon as a book, for the owner only
+  app.get("/api/export/pdf", requireAdmin, async (req, res) => {
     try {
-      // Import the PDF generator
-      const { generateGlossaryPdf } = await import('./pdf-generator');
-      
-      // Create a temporary directory for PDFs if it doesn't exist
-      const pdfDir = path.join(process.cwd(), 'tmp');
-      if (!fs.existsSync(pdfDir)) {
-        fs.mkdirSync(pdfDir, { recursive: true });
-      }
-      
-      // Generate a unique filename
-      const timestamp = Date.now();
-      const pdfPath = path.join(pdfDir, `glossary-${timestamp}.pdf`);
-      
-      // Generate the PDF
-      const outputPath = await generateGlossaryPdf(pdfPath);
-      
-      // Set response headers
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', 'attachment; filename="adobe-aep-lexicon.pdf"');
-      
-      // Send the PDF file
-      res.sendFile(outputPath, (err) => {
-        if (err) {
-          console.error('Error sending PDF:', err);
-          res.status(500).json({ message: 'Error downloading PDF' });
-        }
-        
-        // Clean up the temporary file after sending
-        try {
-          fs.unlinkSync(outputPath);
-          console.log(`Temporary PDF file deleted: ${outputPath}`);
-        } catch (unlinkErr) {
-          console.error('Error deleting temporary PDF file:', unlinkErr);
-        }
-      });
+      const { makeBook } = await import("./book");
+      const book = await makeBook();
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", 'attachment; filename="aep-lexicon-book.pdf"');
+      res.send(book);
     } catch (error) {
-      console.error('Error generating PDF:', error);
-      res.status(500).json({ message: 'Failed to generate PDF' });
-    }
-  });
-
-  // Generate a public glossary PDF that can be accessed without authentication
-  // Generate a small test PDF with just a few terms
-  app.get("/test-glossary.pdf", async (req, res) => {
-    try {
-      // Import the PDF generator
-      const { generateGlossaryPdf } = await import('./pdf-generator');
-      
-      // Create a temporary directory for PDFs if it doesn't exist
-      const pdfDir = path.join(process.cwd(), 'public');
-      if (!fs.existsSync(pdfDir)) {
-        fs.mkdirSync(pdfDir, { recursive: true });
-      }
-      
-      // Use a test filename in the public directory
-      const pdfPath = path.join(pdfDir, 'test-glossary.pdf');
-      
-      // Create a custom version of the PDF generator that only includes terms with images
-      const originalSearchTerms = storage.searchTerms;
-      
-      // Temporarily override to only return terms that start with specific letters
-      storage.searchTerms = async () => {
-        const allTerms = await originalSearchTerms.call(storage, '');
-        return allTerms.filter(term => {
-          const firstChar = term.name.charAt(0).toUpperCase();
-          return ['A', 'D', 'F', 'J'].includes(firstChar);
-        }).slice(0, 15); // Just include up to 15 terms for the test PDF
-      };
-      
-      // Generate the PDF
-      console.log('Generating test glossary PDF with sample terms...');
-      const testPdfPath = await generateGlossaryPdf(pdfPath);
-      
-      // Restore the original searchTerms function
-      storage.searchTerms = originalSearchTerms;
-      
-      console.log('Test glossary PDF generated at:', testPdfPath);
-      
-      // Set response headers
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', 'inline; filename="test-glossary.pdf"');
-      
-      // Send the PDF file
-      res.sendFile(testPdfPath, (err) => {
-        if (err) {
-          console.error('Error sending test PDF:', err);
-          res.status(500).send('Error sending test PDF');
-        }
-      });
-    } catch (error) {
-      console.error('Error generating test PDF:', error);
-      res.status(500).send('Error generating test PDF');
-    }
-  });
-  
-  app.get("/public-glossary.pdf", async (req, res) => {
-    try {
-      // Import the PDF generator
-      const { generateGlossaryPdf } = await import('./pdf-generator');
-      
-      // Create a temporary directory for PDFs if it doesn't exist
-      const pdfDir = path.join(process.cwd(), 'public');
-      if (!fs.existsSync(pdfDir)) {
-        fs.mkdirSync(pdfDir, { recursive: true });
-      }
-      
-      // Use a fixed filename in the public directory
-      const pdfPath = path.join(pdfDir, 'public-glossary.pdf');
-      
-      // Generate the PDF
-      console.log('Generating public glossary PDF...');
-      await generateGlossaryPdf(pdfPath);
-      console.log('Public glossary PDF generated at:', pdfPath);
-      
-      // Set response headers
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', 'inline; filename="adobe-aep-lexicon.pdf"');
-      
-      // Send the PDF file
-      res.sendFile(pdfPath, { root: process.cwd() }, (err) => {
-        if (err) {
-          console.error('Error sending public PDF:', err);
-          res.status(500).send('Error sending public PDF');
-        }
-      });
-    } catch (error) {
-      console.error('Error generating public PDF:', error);
-      res.status(500).send('Error generating public PDF');
-    }
-  });
-  
-  // Generate a special test PDF for a single term to check highlighting formatting
-  app.get("/test-term-pdf/:termId", async (req, res) => {
-    try {
-      const termId = parseInt(req.params.termId, 10);
-      if (isNaN(termId)) {
-        return res.status(400).send('Invalid term ID');
-      }
-      
-      console.log(`Generating single term PDF for term ID ${termId}...`);
-      
-      // Import the PDF generator components
-      const { processHtmlForPdf } = await import('./pdf-generator');
-      
-      // Get the term first to verify it exists
-      const term = await storage.getTermWithMetadata(termId);
-      if (!term) {
-        return res.status(404).send('Term not found');
-      }
-      
-      // Create a temporary directory for PDFs if it doesn't exist
-      const pdfDir = path.join(process.cwd(), 'public');
-      if (!fs.existsSync(pdfDir)) {
-        fs.mkdirSync(pdfDir, { recursive: true });
-      }
-      
-      // Generate a custom PDF with just this term
-      const pdfPath = path.join(pdfDir, `term-${termId}.pdf`);
-      
-      try {
-        // Import required modules
-        const PDFDocument = await import('pdfkit').then(m => m.default);
-        const { processHtmlForPdf } = await import('./pdf-generator');
-        
-        // Create a new PDF document
-        const doc = new PDFDocument({
-          size: 'A4',
-          margins: {
-            top: 50,
-            bottom: 50,
-            left: 72,
-            right: 72
-          }
-        });
-        
-        // Create a write stream to save the PDF
-        const stream = fs.createWriteStream(pdfPath);
-        doc.pipe(stream);
-        
-        // Add title page
-        doc.fontSize(24).text('Adobe Experience Platform', { align: 'center' });
-        doc.moveDown();
-        doc.fontSize(30).text('Term Test PDF', { align: 'center' });
-        doc.moveDown(2);
-        doc.fontSize(14).text(`Generated on ${new Date().toLocaleDateString()}`, { align: 'center' });
-        doc.moveDown(2);
-        
-        // Add term
-        doc.fontSize(20).text(`Term: ${term.name}`, { align: 'center' });
-        doc.moveDown(2);
-        
-        // Process definition with highlighted text preservation
-        const processedDefinition = processHtmlForPdf(term.definition || 'No definition provided.');
-        const { text: definition, styles } = processedDefinition;
-        
-        console.log(`Term processing completed for ${term.name}. Found highlighted terms: ${styles.highlighted.length ? styles.highlighted.join(', ') : 'none'}`);
-        
-        // Maintain a record of where highlighted terms appear in the text for rendering
-        const highlightPositions: Array<{start: number, end: number, text: string}> = [];
-        
-        // Get highlight positions for all highlighted terms
-        if (styles.highlighted.length > 0) {
-          console.log(`Found highlighted terms in "${term.name}": ${styles.highlighted.join(', ')}`);
-          
-          styles.highlighted.forEach(highlightedTerm => {
-            // Find all instances of the highlighted term in the definition
-            let index = definition.toLowerCase().indexOf(highlightedTerm.toLowerCase());
-            while (index !== -1) {
-              const end = index + highlightedTerm.length;
-              highlightPositions.push({
-                start: index,
-                end,
-                text: definition.substring(index, end)
-              });
-              index = definition.toLowerCase().indexOf(highlightedTerm.toLowerCase(), end);
-            }
-          });
-        }
-        
-        // If we have highlighted terms, we need to render the definition in segments
-        if (highlightPositions.length > 0) {
-          // Sort positions by start index
-          highlightPositions.sort((a, b) => a.start - b.start);
-          
-          // Combine overlapping highlights
-          const mergedPositions: Array<{start: number, end: number, text: string}> = [];
-          if (highlightPositions.length > 0) {
-            let currentPos = highlightPositions[0];
-            
-            for (let i = 1; i < highlightPositions.length; i++) {
-              const nextPos = highlightPositions[i];
-              if (nextPos.start <= currentPos.end) {
-                // Overlapping highlights - merge them
-                currentPos.end = Math.max(currentPos.end, nextPos.end);
-                currentPos.text = definition.substring(currentPos.start, currentPos.end);
-              } else {
-                // Non-overlapping - add current to result and move on
-                mergedPositions.push(currentPos);
-                currentPos = nextPos;
-              }
-            }
-            mergedPositions.push(currentPos);
-          }
-          
-          // Render the definition with highlighted sections
-          let lastEnd = 0;
-          
-          for (const pos of mergedPositions) {
-            // Add non-highlighted text before this highlight
-            if (pos.start > lastEnd) {
-              const nonHighlightedText = definition.substring(lastEnd, pos.start);
-              doc.fontSize(12)
-                .font('Helvetica')
-                .fillColor('#000000')
-                .text(nonHighlightedText, {
-                  continued: true,
-                  lineGap: 2
-                });
-            }
-            
-            // Add highlighted text with special styling
-            doc.fontSize(12)
-              .font('Helvetica-Bold')
-              .fillColor('#D35400') // Use orange color like in the app
-              .text(pos.text, {
-                continued: pos.end < definition.length,
-                lineGap: 2
-              });
-            
-            lastEnd = pos.end;
-          }
-          
-          // Add any remaining non-highlighted text
-          if (lastEnd < definition.length) {
-            const remainingText = definition.substring(lastEnd);
-            doc.fontSize(12)
-              .font('Helvetica')
-              .fillColor('#000000')
-              .text(remainingText, {
-                lineGap: 2
-              });
-          }
-          
-          doc.moveDown();
-        } else {
-          // No highlighted terms, render normally
-          doc.fontSize(12)
-            .font('Helvetica')
-            .fillColor('#000000')
-            .text(definition, {
-              wordSpacing: 0.5,
-              paragraphGap: 5,
-              lineGap: 2,
-              align: 'left'
-            })
-            .moveDown();
-        }
-        
-        // Add categories
-        if (term.categories && term.categories.length > 0) {
-          doc.fontSize(10)
-            .fillColor('#666666')
-            .text('Categories: ' + term.categories.map((c: {name: string}) => c.name).join(', '))
-            .moveDown(2);
-        } else {
-          doc.moveDown(2);
-        }
-        
-        // Add term images if available
-        if (term.images && term.images.length > 0) {
-          // Import axios for image fetching
-          const axios = await import('axios').then(m => m.default || m);
-          
-          // Create tmp directory if it doesn't exist
-          const tempDir = path.join(process.cwd(), 'tmp');
-          if (!fs.existsSync(tempDir)) {
-            fs.mkdirSync(tempDir, { recursive: true });
-          }
-          
-          // Process each image
-          for (const image of term.images) {
-            if (image.firebaseUrl) {
-              try {
-                doc.fontSize(10)
-                  .fillColor('#666666')
-                  .text('Image:')
-                  .moveDown(0.5);
-                
-                // Check if the URL is for a webp image (not supported by PDFKit)
-                if (image.firebaseUrl.toLowerCase().includes('.webp')) {
-                  doc.text(`[WebP image not supported in PDF: ${image.originalName || image.filename}]`);
-                  continue;
-                }
-                
-                // Download the image to a temporary file
-                const tempFilePath = path.join(tempDir, `temp-image-${image.id}.png`);
-                
-                // Download the image using axios with a timeout
-                const response = await axios({
-                  method: 'get',
-                  url: image.firebaseUrl,
-                  responseType: 'arraybuffer',
-                  timeout: 5000 // 5 second timeout to prevent hanging
-                });
-                
-                // Save the image to a temporary file
-                fs.writeFileSync(tempFilePath, response.data);
-                
-                // Add the downloaded image to the PDF
-                doc.image(tempFilePath, { 
-                  width: 250, // Limit the image width to fit the page
-                  align: 'center'
-                }).moveDown(1);
-                
-                // Delete the temporary file after using it
-                fs.unlinkSync(tempFilePath);
-              } catch (imgErr) {
-                console.error(`Error processing image for term ${term.name}:`, imgErr);
-                doc.text(`[Image could not be loaded: ${image.originalName || image.filename}]`);
-              }
-            }
-          }
-        }
-        
-        // Finalize the PDF
-        doc.end();
-        
-        // Wait for the PDF to be completely written
-        await new Promise<void>((resolve, reject) => {
-          stream.on('finish', () => {
-            console.log(`Single term PDF generated successfully at ${pdfPath}`);
-            resolve();
-          });
-          
-          stream.on('error', (err) => {
-            console.error('Error generating PDF:', err);
-            reject(err);
-          });
-        });
-        
-        // Send the PDF file
-        res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', `inline; filename="term-${termId}.pdf"`);
-        res.sendFile(pdfPath, { root: process.cwd() }, (err) => {
-          if (err) {
-            console.error('Error sending term PDF:', err);
-            res.status(500).send('Error sending term PDF');
-          }
-        });
-      } catch (pdfError) {
-        console.error('Error generating term PDF:', pdfError);
-        res.status(500).send('Error generating term PDF');
-      }
-    } catch (error) {
-      console.error('Error processing term for PDF:', error);
-      res.status(500).send('Error processing term for PDF');
+      console.error("Error making the book:", error);
+      res.status(500).json({ message: "Failed to make the PDF" });
     }
   });
 

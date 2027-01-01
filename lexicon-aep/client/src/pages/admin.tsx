@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Layout } from "@/components/layout";
 import { ImportButton } from "@/components/import-button";
 import { ExportButton } from "@/components/export-button";
+import { ReadersList } from "@/components/readers-list";
 import { PDFExportButton } from "@/components/pdf-export-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,8 @@ export default function AdminPage() {
           </AlertDescription>
         </Alert>
         
+        <ReadersList />
+
         <div className="bg-white shadow-sm rounded-lg p-6 mb-6">
           <h2 className="text-xl font-semibold mb-4">Term Import & Export</h2>
           <p className="text-gray-600 mb-4">

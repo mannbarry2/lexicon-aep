@@ -251,7 +251,7 @@ export default function TermDetail() {
             <div>
               <div>
                 {limit.locked ? (
-                  <SignInCard definition={term.definition} url={canonicalUrl} />
+                  <SignInCard definition={term.definition} onJoined={limit.join} />
                 ) : limit.checking ? (
                   <div className="space-y-3" aria-busy="true">
                     <Skeleton className="h-5 w-full" />
@@ -297,7 +297,7 @@ export default function TermDetail() {
                   />
                 </div>
                 )}
-                {!limit.isLoading && !limit.isLoggedIn && !limit.locked && limit.position >= FREE_TERMS - 1 && (
+                {!limit.isLoading && !limit.known && !limit.locked && limit.position >= FREE_TERMS - 1 && (
                   <p className="mt-8 rounded-[10px] bg-muted px-5 py-4 text-base">
                     This is term {limit.position} of {FREE_TERMS} that you can read without signing in.
                   </p>

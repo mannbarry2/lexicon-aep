@@ -13,7 +13,14 @@ const storage = [
   {
     name: "lexicon-terms-read",
     kind: "Local storage",
-    purpose: "Counts the terms read before sign-in is needed.",
+    purpose: "Counts the terms read before an email address is needed.",
+    length: "Until you clear your browser data",
+    provider: "This site",
+  },
+  {
+    name: "lexicon-reader",
+    kind: "Local storage",
+    purpose: "Notes that you have given an email address, so that you are not asked again.",
     length: "Until you clear your browser data",
     provider: "This site",
   },
@@ -69,10 +76,10 @@ export default function Privacy() {
         <h2 className={h2}>What is collected, and why</h2>
         <ul className={ul}>
           <li>
-            <strong>Your account.</strong> You can read five terms without signing in. If you sign in with Google,
-            your name, email address and profile picture are received from Google and kept with the date of your
-            first visit. They are used to give you access and to understand who uses the Lexicon. The legal basis is
-            legitimate interests.
+            <strong>Your email address or account.</strong> You can read five terms without giving any details. To
+            read more, you can enter your email address or sign in with Google. Google then passes on your name,
+            email address and profile picture. Your details are kept with the date you joined. They are used to give
+            you access and to understand who uses the Lexicon. The legal basis is legitimate interests.
           </li>
           <li>
             <strong>Votes.</strong> Only the totals are kept. A vote is not linked to you or your account.
@@ -95,7 +102,7 @@ export default function Privacy() {
         <h2 className={h2}>Who processes the data</h2>
         <ul className={ul}>
           <li>Google: sign-in, hosting, image storage and, with your permission, analytics.</li>
-          <li>Neon: the database that holds accounts, terms and vote totals.</li>
+          <li>Neon: the database that holds email addresses, terms and vote totals.</li>
         </ul>
         <p className={p}>
           These companies may process data outside the United Kingdom, including in the United States, under the
@@ -104,7 +111,7 @@ export default function Privacy() {
 
         <h2 className={h2}>How long it is kept</h2>
         <ul className={ul}>
-          <li>Account details: until you ask for them to be deleted.</li>
+          <li>Your email address and name: until you ask for them to be deleted.</li>
           <li>Analytics data about individual visits: up to 14 months.</li>
           <li>Your cookie choice: 6 months. You are then asked again.</li>
         </ul>
