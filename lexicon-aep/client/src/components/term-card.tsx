@@ -174,7 +174,7 @@ export function TermCard({ term }: TermCardProps) {
         {term.isLegacy && term.currentTerm && (
           <div className="mt-4 pt-4 border-t border-border">
             <h4 className="text-sm font-semibold text-muted-foreground md:text-sm">
-              Adobe now calls this
+              Current name
             </h4>
             <a
               href={`/term/${term.currentTerm.slug}`}
@@ -195,7 +195,7 @@ export function TermCard({ term }: TermCardProps) {
         {!term.isLegacy && term.legacyNames && term.legacyNames.length > 0 && (
           <div className="mt-4 pt-4 border-t border-border">
             <h4 className="text-sm font-semibold text-muted-foreground md:text-sm">
-              Used to be called
+              Previously known as
             </h4>
             <div className="mt-2 space-y-2">
               {term.legacyNames.map((legacy) => (

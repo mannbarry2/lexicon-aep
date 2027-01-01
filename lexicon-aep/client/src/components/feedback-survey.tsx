@@ -141,7 +141,7 @@ export default function FeedbackSurvey() {
         </button>
         
         <div className="mb-6">
-          <h2 className="text-xl font-semibold text-center">We value your feedback!</h2>
+          <h2 className="text-xl font-semibold text-center">We value your feedback</h2>
           <p className="text-gray-600 text-center mt-2">
             {hasSubmitted 
               ? "Thank you for your feedback!" 

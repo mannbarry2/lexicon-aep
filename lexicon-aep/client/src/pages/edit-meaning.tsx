@@ -509,9 +509,9 @@ function EditTermDialog({ term, categories, terms, isOpen, onOpenChange, onDelet
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between rounded-lg border border-gray-200 p-4 bg-gray-50">
                     <div className="space-y-0.5">
-                      <FormLabel className="text-base font-medium text-gray-700">Legacy AdobeSpeak</FormLabel>
+                      <FormLabel className="text-base font-medium text-gray-700">Legacy term</FormLabel>
                       <FormDescription className="text-gray-600">
-                        Mark if this is a Legacy AdobeSpeak term that is no longer current or has been replaced.
+                        Mark if this is a legacy term that is no longer current or has been replaced.
                       </FormDescription>
                     </div>
                     <FormControl>
@@ -527,13 +527,13 @@ function EditTermDialog({ term, categories, terms, isOpen, onOpenChange, onDelet
 
               {isLegacy && (
                 <div className="p-5 rounded-lg border border-gray-200 bg-gray-50">
-                  <h4 className="font-medium text-sm text-gray-700 mb-2">Current AdobeSpeak Reference</h4>
+                  <h4 className="font-medium text-sm text-gray-700 mb-2">Current term reference</h4>
                   <p className="text-sm text-gray-600 mb-3">
-                    Select the Current AdobeSpeak term that replaces this Legacy AdobeSpeak term.
+                    Select the current term that replaces this legacy term.
                   </p>
                   <div className="p-3 bg-orange-50 border border-orange-200 rounded-md mb-3">
                     <p className="text-sm text-orange-800">
-                      <strong>Pro Tip:</strong> Make sure to add the Current AdobeSpeak term before adding a Legacy AdobeSpeak term that references it. This way, you can properly connect legacy terms to their current replacements.
+                      <strong>Note:</strong> Make sure to add the current term before adding a legacy term that references it. This way, you can properly connect legacy terms to their current replacements.
                     </p>
                   </div>
                   
@@ -544,13 +544,13 @@ function EditTermDialog({ term, categories, terms, isOpen, onOpenChange, onDelet
                         className="w-full justify-start text-left font-normal rounded-md border-gray-300"
                       >
                         {selectedCurrentTerm
-                          ? terms.find(t => t.id === selectedCurrentTerm)?.name || "Select a Current AdobeSpeak term"
-                          : "Select a Current AdobeSpeak term"}
+                          ? terms.find(t => t.id === selectedCurrentTerm)?.name || "Select a current term"
+                          : "Select a current term"}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="p-0 rounded-md border border-gray-200 shadow-lg" align="start" side="bottom">
                       <Command>
-                        <CommandInput placeholder="Search Current AdobeSpeak terms..." className="border-0 focus:ring-0" />
+                        <CommandInput placeholder="Search current terms..." className="border-0 focus:ring-0" />
                         <CommandList>
                           <CommandEmpty>No terms found</CommandEmpty>
                           <CommandGroup>

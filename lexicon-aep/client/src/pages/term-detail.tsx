@@ -404,7 +404,7 @@ export default function TermDetail() {
               {term.isLegacy && term.currentTerm && (
                 <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-border bg-muted p-6">
                   <div>
-                    <p className="text-base text-muted-foreground">Adobe now calls this</p>
+                    <p className="text-base text-muted-foreground">Current name</p>
                     <p className="font-display text-2xl font-bold">{term.currentTerm.name}</p>
                   </div>
                   <a

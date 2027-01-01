@@ -202,7 +202,7 @@ export function Header() {
                           <TooltipTrigger asChild>
                             <button
                               onClick={() => googleSignIn()}
-                              className="flex items-center text-mist hover:text-turquoise font-semibold cursor-pointer"
+                              className="flex items-center text-mist hover:text-turquoise font-semibold cursor-pointer whitespace-nowrap"
                               aria-label="Sign in to add a term"
                             >
                               <item.icon className="mr-2 h-5 w-5" />
@@ -219,7 +219,7 @@ export function Header() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="flex items-center text-white hover:text-turquoise font-semibold"
+                      className="flex items-center text-white hover:text-turquoise font-semibold whitespace-nowrap"
                     >
                       <item.icon className="mr-2 h-5 w-5" />
                       <span>{item.name}</span>

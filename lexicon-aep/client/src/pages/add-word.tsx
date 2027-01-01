@@ -294,7 +294,7 @@ export default function AddWord() {
                 <CardContent>
                   <div className="p-3 bg-green-50 border border-green-200 rounded-md mb-4">
                     <p className="text-sm text-green-800">
-                      <strong>Pro Tip:</strong> Make sure to add the Current AdobeSpeak term first before adding the Legacy AdobeSpeak term that references it. This way, you can properly connect the legacy term to its current replacement.
+                      <strong>Note:</strong> Make sure to add the current term first before adding the legacy term that references it. This way, you can properly connect the legacy term to its current replacement.
                     </p>
                   </div>
                   <Form {...form}>
@@ -369,9 +369,9 @@ export default function AddWord() {
                         render={({ field }) => (
                           <FormItem className="flex flex-row items-center justify-between rounded-lg border border-gray-200 p-4 bg-gray-50">
                             <div className="space-y-0.5">
-                              <FormLabel className="text-base font-medium text-gray-700">Legacy AdobeSpeak</FormLabel>
+                              <FormLabel className="text-base font-medium text-gray-700">Legacy term</FormLabel>
                               <FormDescription className="text-gray-600">
-                                Mark if this is a Legacy AdobeSpeak term that is no longer current or has been replaced.
+                                Mark if this is a legacy term that is no longer current or has been replaced.
                               </FormDescription>
                             </div>
                             <FormControl>
@@ -387,9 +387,9 @@ export default function AddWord() {
 
                       {isLegacy && (
                         <div className="p-5 rounded-lg border border-gray-500 bg-gray-100">
-                          <h4 className="font-medium text-base text-gray-900 mb-2">Current AdobeSpeak Reference</h4>
+                          <h4 className="font-medium text-base text-gray-900 mb-2">Current term reference</h4>
                           <p className="text-sm text-gray-800 mb-3">
-                            Select the Current AdobeSpeak term that replaces this Legacy AdobeSpeak term.
+                            Select the current term that replaces this legacy term.
                           </p>
                           
                           <div className="mt-2 mb-4">
@@ -402,12 +402,12 @@ export default function AddWord() {
                                 >
                                   {selectedTerm
                                     ? terms.find(term => term.id === selectedTerm)?.name
-                                    : "-- Select a Current AdobeSpeak term --"}
+                                    : "-- Select a current term --"}
                                 </Button>
                               </PopoverTrigger>
                               <PopoverContent className="w-full p-0">
                                 <Command>
-                                  <CommandInput placeholder="Search for a Current AdobeSpeak term..." />
+                                  <CommandInput placeholder="Search for a current term..." />
                                   <CommandEmpty>No term found.</CommandEmpty>
                                   <CommandGroup>
                                     <CommandList>

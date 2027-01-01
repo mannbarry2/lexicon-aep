@@ -31,16 +31,15 @@ export default function About() {
           <p className="text-lg text-foreground leading-relaxed">
             To build a comprehensive, accurate, and approachable reference for Adobe
             Experience Platform &mdash; one that helps practitioners, developers, and
-            newcomers navigate a sprawling product ecosystem with confidence. Every
-            entry is written and curated rather than scraped, with current and legacy
-            terminology clearly distinguished so nobody is left guessing whether
-            they're reading about the right thing.
+            newcomers navigate an extensive product ecosystem with confidence. Each
+            entry is individually written and curated, with current and legacy
+            terminology clearly distinguished.
           </p>
         </section>
 
         <section className="mb-12">
           <h2 className="font-display text-2xl md:text-3xl text-foreground mb-4">
-            What you'll find here
+            What the Lexicon provides
           </h2>
           <ul className="space-y-3 text-lg text-foreground leading-relaxed">
             <li className="flex gap-3">
@@ -49,7 +48,7 @@ export default function About() {
             </li>
             <li className="flex gap-3">
               <span className="text-primary mt-1.5 flex-shrink-0">&bull;</span>
-              <span>A clear distinction between current and legacy <em>AdobeSpeak</em>, so you can map old names to new ones.</span>
+              <span>A clear distinction between current and legacy terminology, so that previous names can be matched to current ones.</span>
             </li>
             <li className="flex gap-3">
               <span className="text-primary mt-1.5 flex-shrink-0">&bull;</span>
@@ -57,7 +56,7 @@ export default function About() {
             </li>
             <li className="flex gap-3">
               <span className="text-primary mt-1.5 flex-shrink-0">&bull;</span>
-              <span>A community voting signal on every term so the most accurate definitions surface first.</span>
+              <span>Community voting on every term, to help identify the most useful definitions.</span>
             </li>
             <li className="flex gap-3">
               <span className="text-primary mt-1.5 flex-shrink-0">&bull;</span>

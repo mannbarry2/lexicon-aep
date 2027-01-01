@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
 import { Category, TermWithMetadata } from "@shared/schema";
@@ -6,7 +6,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TermCard } from "@/components/term-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSearch } from "@/hooks/use-search";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageBand, SpeakTag } from "@/components/page-band";
 
 export default function BrowseCategories() {
@@ -104,8 +106,8 @@ export default function BrowseCategories() {
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <h2 className="text-2xl md:text-[1.95rem]">Browse by category</h2>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base text-muted-foreground">
-              <span className="flex items-center gap-2"><SpeakTag /> Adobe's name today</span>
-              <span className="flex items-center gap-2"><SpeakTag legacy /> An older name</span>
+              <span className="flex items-center gap-2"><SpeakTag /> Current name</span>
+              <span className="flex items-center gap-2"><SpeakTag legacy /> Previous name</span>
             </div>
           </div>
         </div>
@@ -125,6 +127,8 @@ export default function BrowseCategories() {
               onValueChange={(value) => {
                 console.log("Tab changed:", value);
                 setSelectedCategory(value === "all" ? null : value);
+                // A new category starts at its first page
+                window.history.replaceState(window.history.state, "", window.location.pathname);
               }}
             >
               <div className="pb-2">
@@ -187,6 +191,68 @@ export default function BrowseCategories() {
   );
 }
 
+const PAGE_SIZE_MOBILE = 5;
+const PAGE_SIZE = 12;
+
+function pageFromUrl() {
+  const page = parseInt(new URLSearchParams(window.location.search).get("page") ?? "1", 10);
+  return page > 0 ? page : 1;
+}
+
+interface PagerProps {
+  page: number;
+  pageCount: number;
+  onChange: (page: number) => void;
+}
+
+/** Previous / Next as real links, so that search engines can follow them. */
+function Pager({ page, pageCount, onChange }: PagerProps) {
+  const href = (n: number) =>
+    n === 1 ? window.location.pathname : `${window.location.pathname}?page=${n}`;
+  const step = (n: number, label: string, icon: "left" | "right") => {
+    const content = (
+      <>
+        {icon === "left" && <ChevronLeft className="h-5 w-5" aria-hidden="true" />}
+        {label}
+        {icon === "right" && <ChevronRight className="h-5 w-5" aria-hidden="true" />}
+      </>
+    );
+    const shape =
+      "flex min-h-[44px] items-center gap-1 rounded-lg border px-4 text-base font-semibold";
+    if (n < 1 || n > pageCount) {
+      return (
+        <span aria-hidden="true" className={cn(shape, "border-border text-muted-foreground/50")}>
+          {content}
+        </span>
+      );
+    }
+    return (
+      <a
+        href={href(n)}
+        rel={icon === "left" ? "prev" : "next"}
+        className={cn(shape, "border-input text-foreground hover:bg-accent")}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+          e.preventDefault();
+          window.history.pushState(window.history.state, "", href(n));
+          onChange(n);
+        }}
+      >
+        {content}
+      </a>
+    );
+  };
+  return (
+    <nav aria-label="Pages of terms" className="mt-7 flex items-center justify-center gap-4">
+      {step(page - 1, "Previous", "left")}
+      <span className="whitespace-nowrap text-base" aria-live="polite">
+        Page {page} of {pageCount}
+      </span>
+      {step(page + 1, "Next", "right")}
+    </nav>
+  );
+}
+
 interface CategoryContentProps {
   terms: TermWithMetadata[] | undefined;
   isLoading: boolean;
@@ -195,6 +261,27 @@ interface CategoryContentProps {
 }
 
 function CategoryContent({ terms, isLoading, categoryName, categoryId }: CategoryContentProps) {
+  const pageSize = useIsMobile() ? PAGE_SIZE_MOBILE : PAGE_SIZE;
+  const { searchQuery } = useSearch();
+  const [page, setPage] = useState(pageFromUrl);
+  const top = useRef<HTMLDivElement>(null);
+  const lastSearch = useRef(searchQuery);
+
+  // The browser's Back and Forward buttons move between pages
+  useEffect(() => {
+    const onPopState = () => setPage(pageFromUrl());
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  // A new search starts at its first page
+  useEffect(() => {
+    if (lastSearch.current === searchQuery) return;
+    lastSearch.current = searchQuery;
+    setPage(1);
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, [searchQuery]);
+
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -252,8 +339,13 @@ function CategoryContent({ terms, isLoading, categoryName, categoryId }: Categor
     console.log(`Client-side filtering by name: ${categoryName} - found ${filteredTerms.length} terms`);
   }
 
+  const pageCount = Math.max(1, Math.ceil(filteredTerms.length / pageSize));
+  const current = Math.min(page, pageCount);
+  const first = (current - 1) * pageSize;
+  const shown = filteredTerms.slice(first, first + pageSize);
+
   return (
-    <div>
+    <div ref={top} className="scroll-mt-4">
       {/* Category header */}
       {categoryId && (
         <div className="flex justify-between items-center mb-4">
@@ -262,14 +354,26 @@ function CategoryContent({ terms, isLoading, categoryName, categoryId }: Categor
       )}
       
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredTerms.map((term) => (
+        {shown.map((term) => (
           <TermCard key={term.id} term={term} />
         ))}
       </div>
       
       {/* Count indicator */}
-      <div className="mt-6 text-center text-base text-muted-foreground">
-        Displaying {filteredTerms.length} {filteredTerms.length === 1 ? 'term' : 'terms'}
+      {pageCount > 1 && (
+        <Pager
+          page={current}
+          pageCount={pageCount}
+          onChange={(n) => {
+            setPage(n);
+            top.current?.scrollIntoView({ block: "start" });
+          }}
+        />
+      )}
+      <div className="mt-4 text-center text-base text-muted-foreground">
+        {pageCount > 1
+          ? `Showing ${first + 1} to ${first + shown.length} of ${filteredTerms.length} terms`
+          : `${filteredTerms.length} ${filteredTerms.length === 1 ? "term" : "terms"}`}
       </div>
     </div>
   );
