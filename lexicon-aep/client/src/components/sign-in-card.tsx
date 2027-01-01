@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { isInAppBrowser } from "@/lib/in-app-browser";
 import { plainText } from "@shared/seo";
+import { track } from "@/lib/data-layer";
 
 interface SignInCardProps {
   definition: string;
@@ -35,7 +36,11 @@ export function SignInCard({ definition, onJoined }: SignInCardProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-      if (response.ok) return onJoined();
+      if (response.ok) {
+        onJoined();
+        track("sign_up", { method: "email" });
+        return;
+      }
       const answer = await response.json().catch(() => null);
       setError(answer?.message ?? "Please try again");
     } catch {

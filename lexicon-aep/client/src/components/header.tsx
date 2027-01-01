@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { useSearch } from '@/hooks/use-search';
+import { selectTerm } from '@/lib/data-layer';
 import { useQuery } from '@tanstack/react-query';
 import { LoginButton } from '@/components/login-button';
 import { useFirebaseAuth } from '@/hooks/use-firebase-auth';
@@ -90,6 +91,7 @@ export function Header() {
   
   // Navigate to term page when selected from dropdown
   const handleTermSelect = (term: {id: number, slug: string}) => {
+    selectTerm(term.slug, "search_suggestions", searchInput);
     setLocation(`/term/${term.slug}`);
     setSearchOpen(false);
     setSearchInput("");

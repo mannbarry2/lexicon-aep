@@ -8,6 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { cleanHtml } from "@/lib/clean-html";
+import { track } from "@/lib/data-layer";
+import { usePageView } from "@/hooks/use-page-view";
 import { format } from "date-fns";
 import { ThumbsUp, ThumbsDown, Edit, ArrowLeft, ArrowRight, History } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
@@ -60,6 +62,28 @@ export default function TermDetail() {
   // An entry with no definition yet does not count as one of the free terms
   const limit = useReaderLimit(term && !isPlaceholder(term) ? term.slug : undefined);
 
+  usePageView(term?.slug ?? (isError ? `missing:${apiEndpoint}` : undefined), () =>
+    term
+      ? {
+          type: "term",
+          title: termTitle(term.name),
+          term: {
+            id: term.id,
+            slug: term.slug,
+            name: term.name.trim(),
+            status: term.isLegacy ? "legacy" : "current",
+            category: term.categories[0]?.name,
+            categories: term.categories.map((category) => category.name),
+            word_count: plainText(term.definition).split(" ").filter(Boolean).length,
+            image_count: term.images?.length ?? 0,
+            has_definition: !isPlaceholder(term),
+            last_updated: String(term.updatedAt).slice(0, 10),
+            access: limit.known ? "full" : limit.locked || limit.checking ? "locked" : "free",
+          },
+        }
+      : { type: "not_found", title: `Term not found | ${SITE_NAME}` },
+  );
+
   // Initialize local vote counts from term data when it loads
   useEffect(() => {
     if (term) {
@@ -85,6 +109,7 @@ export default function TermDetail() {
         termId: term.id,
         isUpvote,
       });
+      track("vote", { content_type: "term", content_id: term.slug, item_id: term.slug, vote_type: isUpvote ? "up" : "down" });
       
       // Update local vote counts from the server response
       if (responseData && typeof responseData === 'object') {

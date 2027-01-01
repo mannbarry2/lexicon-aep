@@ -1,3 +1,4 @@
+import { track } from "@/lib/data-layer";
 import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -277,6 +278,7 @@ export function TermImages({ termId, images, isAdmin, isLoggedIn }: TermImagesPr
   };
   
   const handleViewImage = (image: ImageType) => {
+    track("select_content", { content_type: "image", content_id: String(image.id), item_id: String(image.id), content_location: "term_images" });
     setSelectedImage(image);
     setImageViewerOpen(true);
   };

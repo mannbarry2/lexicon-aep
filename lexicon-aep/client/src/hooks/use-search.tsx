@@ -1,5 +1,6 @@
 import { createContext, useState, useContext, ReactNode, useEffect } from "react";
 import { useLocation } from "wouter";
+import { track, withoutEmail } from "@/lib/data-layer";
 
 interface SearchContextType {
   searchQuery: string;
@@ -42,6 +43,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       
       console.log(`Search for "${query}" found ${data.length} results`);
       setSearchResults(data);
+      track("search", { search_term: withoutEmail(query.trim()), search_results: data.length });
       setIsSearching(false);
     } catch (error) {
       console.error("Search error:", error);

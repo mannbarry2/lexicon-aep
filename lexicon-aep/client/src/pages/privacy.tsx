@@ -44,6 +44,13 @@ const storage = [
     length: "Up to 2 years",
     provider: "Google Analytics",
   },
+  {
+    name: "kndctr_ and AMCV_ cookies",
+    kind: "Cookie",
+    purpose: "Tells visits apart, so that visits and page views can be counted. Set if Adobe's measurement is active.",
+    length: "Up to 2 years",
+    provider: "Adobe Experience Platform",
+  },
 ];
 
 const h2 = "mt-12 mb-3 text-2xl";
@@ -89,8 +96,9 @@ export default function Privacy() {
             interests.
           </li>
           <li>
-            <strong>Analytics.</strong> Google Analytics measures visits and the pages read. It runs on every
-            visit. The legal basis is legitimate interests.
+            <strong>Analytics.</strong> Google Analytics and Adobe Experience Platform measure visits, the pages
+            read, searches, and clicks on links and share buttons. They run on every visit. Names and email
+            addresses are not sent to them. The legal basis is legitimate interests.
           </li>
         </ul>
         <p className={p}>
@@ -101,6 +109,7 @@ export default function Privacy() {
         <h2 className={h2}>Who processes the data</h2>
         <ul className={ul}>
           <li>Google: sign-in, hosting, image storage and analytics.</li>
+          <li>Adobe: analytics.</li>
           <li>Neon: the database that holds email addresses, terms and vote totals.</li>
         </ul>
         <p className={p}>

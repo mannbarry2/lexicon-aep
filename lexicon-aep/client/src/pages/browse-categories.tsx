@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageBand, SpeakTag } from "@/components/page-band";
 import { firstTerms } from "@/lib/page-data";
+import { track } from "@/lib/data-layer";
 import { FEATURED_TERM_IDS, PAGE_SIZE } from "@shared/seo";
 
 export default function BrowseCategories() {
@@ -66,7 +67,7 @@ export default function BrowseCategories() {
       </PageBand>
       <div className="pb-6 pt-10 md:pt-12">
         {/* Words of the week */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+        <div data-track-location="words_of_the_week" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
           <h2 className="mb-5 text-2xl md:text-[1.95rem]">Words of the week</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -116,7 +117,7 @@ export default function BrowseCategories() {
         </div>
 
         {/* Content Area */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div data-track-location="term_list" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {isLoadingCategories ? (
             <div className="flex items-center space-x-2 overflow-x-auto py-4">
               {Array.from({ length: 6 }).map((_, i) => (
@@ -129,6 +130,10 @@ export default function BrowseCategories() {
               className="w-full"
               onValueChange={(value) => {
                 console.log("Tab changed:", value);
+                track("filter", {
+                  filter_type: "category",
+                  filter_value: categories.find((category) => String(category.id) === value)?.name ?? "All",
+                });
                 setSelectedCategory(value === "all" ? null : value);
                 // A new category starts at its first page
                 window.history.replaceState(window.history.state, "", window.location.pathname);

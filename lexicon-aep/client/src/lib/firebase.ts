@@ -1,6 +1,8 @@
 import { initializeApp } from 'firebase/app';
+import { setAccount, track } from '@/lib/data-layer';
 import { 
   getAuth, 
+  getAdditionalUserInfo,
   GoogleAuthProvider, 
   signInWithPopup, 
   onAuthStateChanged,
@@ -31,6 +33,8 @@ googleProvider.setCustomParameters({
 export const signInWithGoogle = async () => {
   try {
     const result = await signInWithPopup(auth, googleProvider);
+    setAccount(true, result.user.email === 'mannbarry2@gmail.com');
+    track(getAdditionalUserInfo(result)?.isNewUser ? 'sign_up' : 'login', { method: 'google' });
     return result.user;
   } catch (error) {
     console.error('Error signing in with Google:', error);
@@ -42,6 +46,8 @@ export const signInWithGoogle = async () => {
 export const logOut = async () => {
   try {
     await signOut(auth);
+    setAccount(false, false);
+    track('logout');
   } catch (error) {
     console.error('Error signing out:', error);
     throw error;

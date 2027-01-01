@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Linkedin, Twitter, Facebook, Link2, Mail } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { track } from '@/lib/data-layer';
 
 interface ShareButtonsProps {
   title: string;
@@ -35,10 +36,18 @@ export function ShareButtons({ title, url, description, className = '' }: ShareB
   const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
   const emailUrl = `mailto:?subject=${encodedTitle}&body=${encodedDescription}%0A%0A${encodedUrl}`;
   
+  const shared = (method: string) =>
+    track('share', { method, content_type: 'term', content_id: slug, item_id: slug });
+  const open = (method: string, address: string) => {
+    shared(method);
+    window.open(address, '_blank');
+  };
+
   const copyToClipboard = async () => {
     try {
       // Copy the production URL to clipboard
       await navigator.clipboard.writeText(productionUrl);
+      shared('copy_link');
       toast({
         title: "Link copied!",
         description: "The link has been copied to your clipboard.",
@@ -64,7 +73,7 @@ export function ShareButtons({ title, url, description, className = '' }: ShareB
             variant="outline"
             size="icon"
             className="h-11 w-11 rounded-full bg-[#0A66C2] hover:bg-[#0A66C2]/90 text-white border-0"
-            onClick={() => window.open(linkedinUrl, '_blank')}
+            onClick={() => open('linkedin', linkedinUrl)}
           >
             <Linkedin className="h-4 w-4" />
           </Button>
@@ -78,7 +87,7 @@ export function ShareButtons({ title, url, description, className = '' }: ShareB
             variant="outline"
             size="icon"
             className="h-11 w-11 rounded-full bg-[#1D9BF0] hover:bg-[#1D9BF0]/90 text-white border-0"
-            onClick={() => window.open(twitterUrl, '_blank')}
+            onClick={() => open('x', twitterUrl)}
           >
             <Twitter className="h-4 w-4" />
           </Button>
@@ -92,7 +101,7 @@ export function ShareButtons({ title, url, description, className = '' }: ShareB
             variant="outline"
             size="icon"
             className="h-11 w-11 rounded-full bg-[#1877F2] hover:bg-[#1877F2]/90 text-white border-0"
-            onClick={() => window.open(facebookUrl, '_blank')}
+            onClick={() => open('facebook', facebookUrl)}
           >
             <Facebook className="h-4 w-4" />
           </Button>
@@ -106,7 +115,7 @@ export function ShareButtons({ title, url, description, className = '' }: ShareB
             variant="outline"
             size="icon"
             className="h-11 w-11 rounded-full bg-ink hover:bg-panel text-white border-0"
-            onClick={() => window.open(emailUrl, '_blank')}
+            onClick={() => open('email', emailUrl)}
           >
             <Mail className="h-4 w-4" />
           </Button>

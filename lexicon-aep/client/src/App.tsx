@@ -18,6 +18,7 @@ import { ErrorDialogProvider } from "@/hooks/use-error-dialog";
 import Helmet from "react-helmet";
 import { AuthProvider } from "@/hooks/use-firebase-auth";
 import { ProtectedRoute } from "@/components/protected-route";
+import { PageViews } from "@/hooks/use-page-view";
 
 function App() {
   const [location] = useLocation();
@@ -48,6 +49,7 @@ function App() {
             <meta name="twitter:description" content={description} />
             <meta name="twitter:image" content={SOCIAL_IMAGE} />
           </Helmet>
+          <PageViews title={title} />
           <Switch>
             <Route path="/" component={BrowseCategories} />
             <Route path="/categories" component={BrowseCategories} />

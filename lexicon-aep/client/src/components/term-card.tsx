@@ -6,6 +6,7 @@ import { SpeakTag } from "@/components/page-band";
 import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
+import { selectTerm, track } from "@/lib/data-layer";
 import { useToast } from "@/hooks/use-toast";
 import { TermWithMetadata } from "@shared/schema";
 
@@ -28,6 +29,7 @@ export function TermCard({ term }: TermCardProps) {
     if ((e.target as HTMLElement).closest('button')) {
       return;
     }
+    selectTerm(term.slug, (e.target as HTMLElement).closest("[data-track-location]")?.getAttribute("data-track-location") ?? "main");
     setLocation(`/term/${term.slug}`);
   };
 
@@ -56,6 +58,7 @@ export function TermCard({ term }: TermCardProps) {
         termId: term.id,
         isUpvote,
       });
+      track("vote", { content_type: "term", content_id: term.slug, item_id: term.slug, vote_type: isUpvote ? "up" : "down" });
       
       // Update local vote counts from the server response
       if (responseData && typeof responseData === 'object') {
