@@ -56,7 +56,7 @@ export function ErrorDialog({
         <DialogFooter className="sm:justify-end">
           <Button
             type="button"
-            className="bg-[#2563eb] hover:bg-[#2563eb]/90 text-white"
+            className="bg-ink hover:bg-panel text-white"
             onClick={handleClose}
           >
             Dismiss

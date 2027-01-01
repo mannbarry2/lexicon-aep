@@ -292,7 +292,7 @@ export function TermImages({ termId, images, isAdmin, isLoggedIn }: TermImagesPr
         {isLoggedIn && (
           <Button
             onClick={() => setUploadDialogOpen(true)}
-            className="bg-[#2563eb] text-white hover:bg-[#2563eb]/90 border-0"
+            className="bg-ink text-white hover:bg-panel border-0"
             size="sm"
           >
             <Upload className="mr-2 h-4 w-4" />
@@ -429,7 +429,7 @@ export function TermImages({ termId, images, isAdmin, isLoggedIn }: TermImagesPr
                 <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-300 rounded-md">
                   <ImageIcon className="h-12 w-12 text-gray-400 mb-2" />
                   <div className="text-center">
-                    <Label htmlFor="image-upload" className="cursor-pointer text-blue-600 hover:text-blue-500">
+                    <Label htmlFor="image-upload" className="cursor-pointer text-primary hover:text-legacy">
                       Click to upload
                     </Label>
                     <Input
@@ -484,7 +484,7 @@ export function TermImages({ termId, images, isAdmin, isLoggedIn }: TermImagesPr
               <Button 
                 type="submit" 
                 disabled={!imageFile || isUploading}
-                className="bg-[#2563eb] text-white hover:bg-[#2563eb]/90 border-0"
+                className="bg-ink text-white hover:bg-panel border-0"
               >
                 {isUploading ? "Uploading..." : "Upload Image"}
               </Button>
@@ -537,7 +537,7 @@ export function TermImages({ termId, images, isAdmin, isLoggedIn }: TermImagesPr
               </DialogClose>
               <Button 
                 type="submit" 
-                className="bg-[#2563eb] text-white hover:bg-[#2563eb]/90 border-0"
+                className="bg-ink text-white hover:bg-panel border-0"
               >
                 Save Caption
               </Button>

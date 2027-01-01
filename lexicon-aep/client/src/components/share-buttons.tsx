@@ -56,14 +56,14 @@ export function ShareButtons({ title, url, description, className = '' }: ShareB
   
   return (
     <div className={`flex items-center space-x-2 ${className}`}>
-      <div className="text-sm text-gray-500 mr-2 font-medium">Share:</div>
+      <div className="text-base text-muted-foreground mr-2">Share:</div>
       
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
             variant="outline"
             size="icon"
-            className="h-9 w-9 rounded-full bg-[#0A66C2] hover:bg-[#0A66C2]/90 text-white border-0"
+            className="h-11 w-11 rounded-full bg-[#0A66C2] hover:bg-[#0A66C2]/90 text-white border-0"
             onClick={() => window.open(linkedinUrl, '_blank')}
           >
             <Linkedin className="h-4 w-4" />
@@ -77,7 +77,7 @@ export function ShareButtons({ title, url, description, className = '' }: ShareB
           <Button
             variant="outline"
             size="icon"
-            className="h-9 w-9 rounded-full bg-[#1D9BF0] hover:bg-[#1D9BF0]/90 text-white border-0"
+            className="h-11 w-11 rounded-full bg-[#1D9BF0] hover:bg-[#1D9BF0]/90 text-white border-0"
             onClick={() => window.open(twitterUrl, '_blank')}
           >
             <Twitter className="h-4 w-4" />
@@ -91,7 +91,7 @@ export function ShareButtons({ title, url, description, className = '' }: ShareB
           <Button
             variant="outline"
             size="icon"
-            className="h-9 w-9 rounded-full bg-[#1877F2] hover:bg-[#1877F2]/90 text-white border-0"
+            className="h-11 w-11 rounded-full bg-[#1877F2] hover:bg-[#1877F2]/90 text-white border-0"
             onClick={() => window.open(facebookUrl, '_blank')}
           >
             <Facebook className="h-4 w-4" />
@@ -105,7 +105,7 @@ export function ShareButtons({ title, url, description, className = '' }: ShareB
           <Button
             variant="outline"
             size="icon"
-            className="h-9 w-9 rounded-full bg-[#2563eb] hover:bg-[#2563eb]/90 text-white border-0"
+            className="h-11 w-11 rounded-full bg-ink hover:bg-panel text-white border-0"
             onClick={() => window.open(emailUrl, '_blank')}
           >
             <Mail className="h-4 w-4" />
@@ -119,7 +119,7 @@ export function ShareButtons({ title, url, description, className = '' }: ShareB
           <Button
             variant="outline"
             size="icon"
-            className="h-9 w-9 rounded-full bg-gray-700 hover:bg-gray-800 text-white border-0"
+            className="h-11 w-11 rounded-full bg-gray-700 hover:bg-gray-800 text-white border-0"
             onClick={copyToClipboard}
           >
             <Link2 className="h-4 w-4" />

@@ -1,23 +1,23 @@
 import { Layout } from "@/components/layout";
+import { PageBand } from "@/components/page-band";
 
 export default function About() {
   return (
     <Layout>
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-[0.18em] mb-4">
-          About
-        </p>
-        <h1 className="font-display text-4xl md:text-5xl text-foreground mb-6" style={{ fontWeight: 500, letterSpacing: "-0.02em" }}>
-          AEP Lexicon
+      <PageBand narrow>
+        <h1 className="text-[2rem] text-mist md:text-5xl">
+          About the <span className="text-white">AEP Lexicon</span>
         </h1>
-        <p className="text-lg text-muted-foreground leading-relaxed mb-12">
+      </PageBand>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+        <p className="text-xl text-muted-foreground leading-relaxed mb-12">
           A curated reference for the terminology of Adobe Experience Platform &mdash;
           maintained as a project of{" "}
           <a
             href="https://barrymann.com?utm_source=aep_lexicon&utm_medium=about&utm_campaign=portfolio"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:text-accent"
+            className="text-primary hover:text-legacy"
           >
             Barry Mann
           </a>
@@ -25,10 +25,10 @@ export default function About() {
         </p>
 
         <section className="mb-12">
-          <h2 className="font-display text-2xl md:text-3xl text-foreground mb-4" style={{ fontWeight: 500, letterSpacing: "-0.015em" }}>
+          <h2 className="font-display text-2xl md:text-3xl text-foreground mb-4">
             Mission
           </h2>
-          <p className="text-base text-foreground/85 leading-relaxed">
+          <p className="text-lg text-foreground leading-relaxed">
             To build a comprehensive, accurate, and approachable reference for Adobe
             Experience Platform &mdash; one that helps practitioners, developers, and
             newcomers navigate a sprawling product ecosystem with confidence. Every
@@ -39,10 +39,10 @@ export default function About() {
         </section>
 
         <section className="mb-12">
-          <h2 className="font-display text-2xl md:text-3xl text-foreground mb-4" style={{ fontWeight: 500, letterSpacing: "-0.015em" }}>
+          <h2 className="font-display text-2xl md:text-3xl text-foreground mb-4">
             What you'll find here
           </h2>
-          <ul className="space-y-3 text-base text-foreground/85 leading-relaxed">
+          <ul className="space-y-3 text-lg text-foreground leading-relaxed">
             <li className="flex gap-3">
               <span className="text-primary mt-1.5 flex-shrink-0">&bull;</span>
               <span>A curated collection of Adobe Experience Platform terms with plain-English definitions.</span>

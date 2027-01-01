@@ -3,7 +3,7 @@ import { useRoute, useLocation } from "wouter";
 import { Layout } from "@/components/layout";
 import { TermWithMetadata } from "@shared/schema";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { PageBand, SpeakTag } from "@/components/page-band";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
@@ -173,8 +173,8 @@ export default function TermDetail() {
       <Layout>
         <div className="py-10">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-2xl font-bold text-gray-900">Term not found</h2>
-            <p className="mt-2 text-gray-500">The term you're looking for doesn't exist or has been removed.</p>
+            <h2 className="text-2xl font-bold text-foreground">Term not found</h2>
+            <p className="mt-2 text-muted-foreground">The term you're looking for doesn't exist or has been removed.</p>
             <Button
               onClick={() => setLocation("/")}
               className="mt-4"
@@ -192,19 +192,19 @@ export default function TermDetail() {
     return (
       <Layout>
         <div className="py-6">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-6">
               <Button
                 variant="outline"
                 onClick={() => window.history.back()}
-                className="bg-[#2563eb] text-white hover:bg-[#2563eb]/90 border-0"
+                className="bg-ink text-white hover:bg-panel border-0"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back
               </Button>
             </div>
             
-            <div className="bg-white shadow rounded-lg overflow-hidden">
+            <div className="bg-white border border-border rounded-[10px] overflow-hidden">
               <div className="p-6">
                 <div className="flex justify-between items-start">
                   <Skeleton className="h-8 w-48" />
@@ -305,79 +305,68 @@ export default function TermDetail() {
         type="article"
         twitterCard={termImageUrl ? "summary_large_image" : "summary"}
       />
-      <div className="py-6">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-6">
-            <Button
-              className="bg-[#2563eb] text-white hover:bg-[#2563eb]/90 border-0"
-              onClick={() => window.history.back()}
-            >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back
-            </Button>
+      <PageBand narrow>
+        <button
+          type="button"
+          onClick={() => window.history.back()}
+          className="mb-4 inline-flex min-h-[44px] items-center font-semibold text-turquoise hover:text-white"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back
+        </button>
+        <div className="flex flex-wrap items-start justify-between gap-5">
+          <div className="min-w-0">
+            <h1 className="break-words text-[2rem] text-white md:text-5xl">{term.name}</h1>
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <SpeakTag legacy={term.isLegacy} />
+              {term.categories.length > 0 && (
+                <span className="text-lg text-mist">
+                  {term.categories.map((category) => category.name).join(", ")}
+                </span>
+              )}
+            </div>
           </div>
-          
-          <div 
-            className={cn(
-              "card-business overflow-hidden",
-              term.isLegacy 
-                ? "border-l-4 border-orange-500" 
-                : "border-l-4 border-primary"
-            )}
-          >
-            <div className="p-6 bg-white">
-              <div className="flex justify-between items-start flex-wrap gap-4">
-                <div>
-                  <h1 className="text-2xl font-semibold text-gray-900">{term.name}</h1>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {/* AdobeSpeak badge removed as requested */}
-                    {term.categories.map((category) => (
-                      <Badge 
-                        key={category.id}
-                        className="bg-blue-100 text-blue-800 border-blue-200"
-                      >
-                        {category.name}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-                {isLoggedIn ? (
+          {isLoggedIn ? (
+            <Button
+              className="h-11 bg-panel text-white hover:bg-line border-0"
+              size="sm"
+              onClick={handleEdit}
+            >
+              <Edit className="mr-2 h-4 w-4" />
+              Edit Term
+            </Button>
+          ) : (
+            <TooltipProvider delayDuration={150}>
+              <Tooltip>
+                <TooltipTrigger asChild>
                   <Button
-                    className="bg-[#2563eb] text-white hover:bg-[#2563eb]/90 border-0"
+                    variant="outline"
                     size="sm"
-                    onClick={handleEdit}
+                    onClick={() => signIn()}
+                    className="h-11 border-line bg-transparent text-mist hover:bg-panel hover:text-white"
+                    aria-label="Sign in to edit this term"
                   >
                     <Edit className="mr-2 h-4 w-4" />
                     Edit Term
                   </Button>
-                ) : (
-                  <TooltipProvider delayDuration={150}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => signIn()}
-                          className="opacity-60 hover:opacity-100 border-dashed"
-                          aria-label="Sign in to edit this term"
-                        >
-                          <Edit className="mr-2 h-4 w-4" />
-                          Edit Term
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>Sign in to edit this term</TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                )}
-              </div>
-              
-              <div className="mt-6">
+                </TooltipTrigger>
+                <TooltipContent>Sign in to edit this term</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
+        </div>
+      </PageBand>
+      <div className="pb-2 pt-10">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div>
+            <div>
+              <div>
                 <div className={cn(
-                  "prose max-w-none p-6 bg-gray-50 rounded-md border border-gray-200",
-                  isLinkedInBrowser && "p-4 text-base"
+                  "prose prose-lg max-w-none",
+                  isLinkedInBrowser && "text-base"
                 )}>
                   {isLinkedInBrowser && (
-                    <div className="mb-4 px-2 py-1 text-xs text-gray-500 bg-blue-50 rounded-md border border-blue-100">
+                    <div className="mb-4 px-2 py-1 text-xs text-muted-foreground bg-muted rounded-md border border-border">
                       {/iphone|ipad|ipod/i.test(navigator.userAgent) 
                         ? "You're viewing on iOS. For best experience, tap the '...' and select 'Open in Safari'."
                         : "You're viewing in LinkedIn browser. For best experience, open in your device's browser."}
@@ -385,7 +374,7 @@ export default function TermDetail() {
                   )}
                   <div 
                     className={cn(
-                      "text-gray-800 term-definition",
+                      "term-definition text-foreground",
                       isLinkedInBrowser && "leading-relaxed space-y-4"
                     )}
                     dangerouslySetInnerHTML={{ 
@@ -413,48 +402,47 @@ export default function TermDetail() {
               
               {/* Current/Legacy references */}
               {term.isLegacy && term.currentTerm && (
-                <div className="mt-8 pt-6 border-t border-gray-200">
-                  <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider">
-                    Current AdobeSpeak Term
-                  </h3>
-                  <a 
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-border bg-muted p-6">
+                  <div>
+                    <p className="text-base text-muted-foreground">Adobe now calls this</p>
+                    <p className="font-display text-2xl font-bold">{term.currentTerm.name}</p>
+                  </div>
+                  <a
                     href={`/term/${term.currentTerm.slug}`}
-                    className="mt-2 inline-flex items-center bg-[#2563eb] text-white hover:bg-[#2563eb]/90 rounded-md px-3 py-1.5 text-sm"
+                    className="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-5 py-2.5 font-bold text-white hover:bg-panel hover:text-white"
                     onClick={(e) => {
                       e.preventDefault();
                       setLocation(`/term/${term.currentTerm!.slug}`);
                     }}
                   >
-                    <span className="font-medium">{term.currentTerm.name}</span>
+                    See the current term
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </a>
                 </div>
               )}
-              
+
               {!term.isLegacy && term.legacyNames && term.legacyNames.length > 0 && (
-                <div className="mt-8 pt-6 border-t border-gray-200">
-                  <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider">
-                    Legacy AdobeSpeak Names
-                  </h3>
-                  <div className="mt-2 space-y-2">
+                <div className="mt-8 rounded-[10px] border border-border bg-muted p-6">
+                  <p className="text-base text-muted-foreground">This used to be called</p>
+                  <div className="mt-3 flex flex-wrap gap-3">
                     {term.legacyNames.map((legacy) => (
-                      <a 
+                      <a
                         key={legacy.id}
                         href={`/term/${legacy.slug}`}
-                        className="inline-flex items-center bg-[#2563eb] text-white hover:bg-[#2563eb]/90 rounded-md px-3 py-1.5 text-sm"
+                        className="inline-flex min-h-[44px] items-center rounded-lg border border-border bg-white px-4 py-2 font-semibold text-foreground hover:text-primary"
                         onClick={(e) => {
                           e.preventDefault();
                           setLocation(`/term/${legacy.slug}`);
                         }}
                       >
-                        <span className="font-medium">{legacy.name}</span>
+                        {legacy.name}
                         <History className="ml-2 h-4 w-4" />
                       </a>
                     ))}
                   </div>
                 </div>
               )}
-              
+
               {/* Images section */}
               {term.images && (
                 <TermImages
@@ -466,7 +454,7 @@ export default function TermDetail() {
               )}
               
               {/* Social Share Buttons */}
-              <div className="mt-8 pt-6 border-t border-gray-200">
+              <div className="mt-8 pt-6 border-t border-border">
                 <ShareButtons 
                   title={`${term.name} | AEP Lexicon`}
                   url={canonicalUrl}
@@ -475,7 +463,7 @@ export default function TermDetail() {
               </div>
               
               {/* Voting and metadata */}
-              <div className="mt-8 pt-6 border-t border-gray-200 flex flex-wrap justify-between items-center gap-4">
+              <div className="mt-8 pt-6 border-t border-border flex flex-wrap justify-between items-center gap-4">
                 <div className="flex items-center space-x-3">
                   <button
                     className="btn-business btn-business-secondary flex items-center"
@@ -495,19 +483,43 @@ export default function TermDetail() {
                   >
                     <ThumbsDown 
                       className={cn(
-                        "h-5 w-5 mr-2 text-gray-500",
+                        "h-5 w-5 mr-2 text-muted-foreground",
                         downvoteAnimation && "animate-[clap_0.5s_ease-in-out]"
                       )} 
                     />
                     <span className="font-medium">{localDownvotes !== null ? localDownvotes : term.downvotes}</span>
                   </button>
                 </div>
-                <div className="text-sm text-gray-600 bg-gray-50 p-2 rounded-md border border-gray-200">
+                <div className="text-base text-muted-foreground">
                   Last updated: {format(new Date(term.updatedAt), "MMMM d, yyyy")}
                 </div>
               </div>
             </div>
           </div>
+        </div>
+      </div>
+      <div className="-mb-16 mt-12 bg-muted py-9">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-4 px-4 sm:px-6 lg:px-8">
+          <img
+            src="/barry-mann.jpg"
+            alt="Barry Mann, Adobe Experience Platform specialist"
+            width={100}
+            height={100}
+            loading="lazy"
+            className="h-[100px] w-[100px] rounded-full border-[5px] border-turquoise object-cover"
+          />
+          <div className="min-w-[240px] flex-1">
+            <p className="font-display text-xl font-bold">The AEP Lexicon is a project by Barry Mann</p>
+            <p className="mt-1">
+              Independent AEP specialist. I'm a London-based practitioner and can support EST as well.
+            </p>
+          </div>
+          <a
+            href="https://barrymann.com?utm_source=aep_lexicon&utm_medium=term&utm_campaign=portfolio"
+            className="font-bold underline"
+          >
+            barrymann.com
+          </a>
         </div>
       </div>
     </Layout>

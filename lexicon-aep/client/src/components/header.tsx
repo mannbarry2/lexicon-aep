@@ -127,32 +127,28 @@ export function Header() {
   ];
   
   return (
-    <header className="bg-white shadow-md">
+    <header className="border-b border-line bg-charcoal text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top part with Logo and platform name */}
         <div className="flex flex-col">
-          <div className="flex justify-between items-center h-20">
+          <div className="flex justify-between items-center gap-4 h-[76px]">
             {/* Logo and title area */}
             <div className="flex items-center">
-              <Logo className="shrink-0" size="lg" />
-              <div className="ml-3">
-                <h2 className="text-xl font-semibold text-gray-700">
-                  Experience Platform
-                </h2>
-              </div>
+              <Logo />
             </div>
             
             {/* Desktop actions area */}
-            <div className="hidden md:flex md:items-center md:space-x-6">
+            <div className="hidden md:flex md:items-center md:space-x-4 lg:space-x-6">
               {/* Search input with dropdown - always show */}
-              <div className="relative w-64 mr-4">
+              <div className="relative w-52 lg:w-72">
                 <div className="relative w-full">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Search className="h-4 w-4 text-gray-400" />
+                    <Search className="h-4 w-4 text-mist" />
                   </div>
                   <Input
                     type="text"
-                    className="pl-10 h-9 w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
+                    aria-label="Search terms"
+                    className="pl-10 h-11 w-full rounded-lg border-[#8C949B] bg-panel text-base text-white placeholder:text-mist focus-visible:ring-turquoise focus-visible:ring-offset-charcoal"
                     placeholder="Search terms..."
                     value={searchInput}
                     onChange={handleSearchInputChange}
@@ -190,7 +186,7 @@ export function Header() {
               </div>
               
               {/* Navigation links */}
-              <nav className="flex items-center space-x-8">
+              <nav className="flex items-center space-x-5 lg:space-x-7">
                 {navItems.map((item) => {
                   // Skip "Admin Only" link if showing in main navigation (it's in the user dropdown now)
                   if (item.href === '/admin') return null;
@@ -206,7 +202,7 @@ export function Header() {
                           <TooltipTrigger asChild>
                             <button
                               onClick={() => googleSignIn()}
-                              className="flex items-center text-gray-400 hover:text-gray-600 font-medium cursor-pointer"
+                              className="flex items-center text-mist hover:text-turquoise font-semibold cursor-pointer"
                               aria-label="Sign in to add a term"
                             >
                               <item.icon className="mr-2 h-5 w-5" />
@@ -223,7 +219,7 @@ export function Header() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="flex items-center text-gray-700 hover:text-primary font-medium"
+                      className="flex items-center text-white hover:text-turquoise font-semibold"
                     >
                       <item.icon className="mr-2 h-5 w-5" />
                       <span>{item.name}</span>
@@ -245,14 +241,14 @@ export function Header() {
               
               <Sheet open={open} onOpenChange={setOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" className="relative">
+                  <Button variant="ghost" size="icon" className="relative h-11 w-11 text-white hover:bg-panel hover:text-turquoise" aria-label="Open menu">
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="right" className="w-[320px] sm:w-[450px]">
                   <div className="flex flex-col items-center justify-center mt-6 mb-4">
-                    <Logo size="md" onClick={() => setOpen(false)} />
-                    <p className="text-gray-500 text-xs font-medium mt-2 italic text-center whitespace-nowrap">
+                    <Logo on="light" onClick={() => setOpen(false)} />
+                    <p className="mt-3 text-center text-sm text-muted-foreground">
                       The definitive terminology guide for Adobe Experience Platform
                     </p>
                   </div>
@@ -314,12 +310,12 @@ export function Header() {
                           <button
                             key={item.href}
                             onClick={() => { setOpen(false); googleSignIn(); }}
-                            className="px-3 py-2 rounded-md text-base font-medium flex items-center font-display text-gray-400 hover:bg-gray-100 text-left"
+                            className="px-3 py-3 rounded-md text-lg font-semibold flex items-center text-muted-foreground hover:bg-accent text-left"
                             aria-label="Sign in to add a term"
                           >
-                            <item.icon className="mr-2 h-5 w-5 text-gray-400" />
+                            <item.icon className="mr-2 h-5 w-5 text-muted-foreground" />
                             {item.name}
-                            <span className="ml-2 text-xs text-gray-500 italic">(sign in)</span>
+                            <span className="ml-2 text-base font-normal">(sign in first)</span>
                           </button>
                         );
                       }
@@ -329,10 +325,10 @@ export function Header() {
                           key={item.href}
                           href={item.href}
                           onClick={() => setOpen(false)}
-                          className={`px-3 py-2 rounded-md text-base font-medium flex items-center font-display ${
+                          className={`px-3 py-3 rounded-md text-lg font-semibold flex items-center ${
                             location === item.href || (item.href === '/categories' && location === '/')
                               ? 'bg-primary/10 text-primary'
-                              : 'text-gray-700 hover:bg-gray-100'
+                              : 'text-foreground hover:bg-accent'
                           }`}
                         >
                           <item.icon className={`mr-2 h-5 w-5 ${location === item.href || (item.href === '/categories' && location === '/') ? 'text-primary' : 'text-gray-500'}`} />
@@ -345,13 +341,6 @@ export function Header() {
                 </SheetContent>
               </Sheet>
             </div>
-          </div>
-          
-          {/* Tagline bar */}
-          <div className="pb-2">
-            <p className="text-gray-500 text-sm font-medium italic">
-              The definitive terminology guide for Adobe Experience Platform
-            </p>
           </div>
         </div>
       </div>

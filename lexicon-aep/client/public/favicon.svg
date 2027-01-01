@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="AEP Lexicon">
-  <rect width="48" height="48" rx="10" fill="#2563eb"/>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M14 9 L9 9 L9 39 L14 39" stroke="#ffffff" stroke-width="3.5"/>
-    <path d="M34 9 L39 9 L39 39 L34 39" stroke="#ffffff" stroke-width="3.5"/>
-    <path d="M24 15 L18 34 M24 15 L30 34" stroke="#ffffff" stroke-width="4"/>
-    <path d="M20 27 L28 27" stroke="#5eead4" stroke-width="3.5"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AEP Lexicon"><rect width="512" height="512" rx="96" fill="#25282B"/><path d="M55.58 420.2V139.4H136.76V175.92H102.39V383.68H136.76V420.2Z" fill="#2CCBEE"/><path d="M138.3 362 231.91 152H279.97L373.76 362H323L245.97 176.73H265.24L188.21 362ZM185.29 317.07 198.04 280.19H306.23L319.16 317.07Z" fill="#FFFFFF"/><path d="M375.35 420.2V383.68H409.72V175.92H375.35V139.4H456.53V420.2Z" fill="#2CCBEE"/></svg>

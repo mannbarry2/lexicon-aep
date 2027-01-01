@@ -5,8 +5,8 @@ export default {
   content: ["./client/index.html", "./client/src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     fontFamily: {
-      sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-      display: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+      sans: ['Open Sans', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+      display: ['Montserrat', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
       mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
       serif: ['ui-serif', 'Georgia', 'serif'],
     },
@@ -47,6 +47,15 @@ export default {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
+        legacy: "hsl(var(--legacy))",
+        // Dark parts of the brand: header, title bands, footer
+        ink: "#1B1D1F",
+        charcoal: "#25282B",
+        panel: "#33373B",
+        line: "#4A5056",
+        mist: "#B9BFC5",
+        turquoise: "#2CCBEE",
+        sunset: "#FF9A3D",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

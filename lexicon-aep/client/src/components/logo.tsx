@@ -1,101 +1,28 @@
-import React from 'react';
-import { Link } from 'wouter';
+import { Link } from "wouter";
+import { cn } from "@/lib/utils";
 
 interface LogoProps {
-  size?: 'sm' | 'md' | 'lg';
+  /** "dark" for dark backgrounds, "light" for white ones */
+  on?: "dark" | "light";
   className?: string;
   onClick?: () => void;
 }
 
-// Brand constants — see brand-colors.md
-const BRAND_BLUE = '#2563eb';
-const BRAND_TEAL = '#14b8a6';
-
 /**
- * The AEP Lexicon mark: a square bracket pair enclosing an "A".
- * Reads as both a dictionary-entry marker and as code — fitting the
- * martech/technical audience. The "A" crossbar is the teal accent.
- * Drawn on a 48×48 grid so it stays crisp at any size and as a favicon.
+ * The AEP Lexicon logo: an "A" in square brackets, matching [BM] on
+ * barrymann.com. The letters are drawn as shapes, so no font is needed.
  */
-export function LogoMark({ size = 40, className = '' }: { size?: number; className?: string }) {
+export function Logo({ on = "dark", className, onClick }: LogoProps) {
+  const bracket = on === "dark" ? "#2CCBEE" : "#B35200";
+  const letters = on === "dark" ? "#FFFFFF" : "#1B1D1F";
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 48 48"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      role="img"
-      aria-label="AEP Lexicon"
-      className={className}
-    >
-      {/* Left bracket */}
-      <path
-        d="M14 9 L9 9 L9 39 L14 39"
-        stroke={BRAND_BLUE}
-        strokeWidth={3.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* Right bracket */}
-      <path
-        d="M34 9 L39 9 L39 39 L34 39"
-        stroke={BRAND_BLUE}
-        strokeWidth={3.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* "A" legs */}
-      <path
-        d="M24 15 L18 34 M24 15 L30 34"
-        stroke={BRAND_BLUE}
-        strokeWidth={4}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* "A" crossbar — teal accent */}
-      <path
-        d="M20 27 L28 27"
-        stroke={BRAND_TEAL}
-        strokeWidth={3.5}
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-export function Logo({ size = 'md', className = '', onClick }: LogoProps) {
-  const markSizes = {
-    sm: 32,
-    md: 40,
-    lg: 48,
-  };
-
-  const textSizes = {
-    sm: { aep: 'text-xl', lexicon: 'text-sm' },
-    md: { aep: 'text-2xl', lexicon: 'text-base' },
-    lg: { aep: 'text-3xl', lexicon: 'text-lg' },
-  };
-
-  return (
-    <Link
-      href="/"
-      className={`flex items-center gap-2.5 ${className}`}
-      onClick={onClick}
-    >
-      <LogoMark size={markSizes[size]} />
-      <div className="flex flex-col leading-tight">
-        <span
-          className={`font-display font-bold tracking-tight text-primary ${textSizes[size].aep}`}
-        >
-          AEP
-        </span>
-        <span
-          className={`font-display font-medium tracking-wide text-slate-500 ${textSizes[size].lexicon}`}
-        >
-          Lexicon
-        </span>
-      </div>
+    <Link href="/" className="block shrink-0" onClick={onClick} aria-label="AEP Lexicon, home">
+      <svg viewBox="0 0 840 130" className={cn("block h-7 w-auto sm:h-8", className)} aria-hidden="true" focusable="false">
+        <path d="M12.29 115.4V21.8H39.35V33.97H27.9V103.23H39.35V115.4Z" fill={bracket} />
+        <path d="M39.87 96 71.07 26H87.09L118.35 96H101.43L75.76 34.24H82.18L56.5 96ZM55.53 81.02 59.78 68.73H95.84L100.15 81.02Z" fill={letters} />
+        <path d="M118.88 115.4V103.23H130.34V33.97H118.88V21.8H145.94V115.4Z" fill={bracket} />
+        <path d="M183.27 96 214.47 26H230.49L261.75 96H244.83L219.16 34.24H225.58L199.9 96ZM198.93 81.02 203.18 68.73H239.24L243.55 81.02ZM269.09 96V26H321.95V39.03H285.17V82.97H323.31V96ZM284 66.77V54.17H317.73V66.77ZM336.19 96V26H366.46Q375.89 26 382.71 29.05Q389.53 32.1 393.22 37.81Q396.91 43.52 396.91 51.37Q396.91 59.17 393.22 64.86Q389.53 70.55 382.71 73.62Q375.89 76.69 366.46 76.69H345.19L352.43 69.42V96ZM352.43 71.18 345.19 63.5H365.62Q373.05 63.5 376.79 60.3Q380.53 57.11 380.53 51.37Q380.53 45.58 376.79 42.39Q373.05 39.19 365.62 39.19H345.19L352.43 31.51ZM437.69 96V26H453.93V82.77H488.97V96ZM523.67 96.76Q514.46 96.76 507.55 93.18Q500.64 89.6 496.84 83.33Q493.05 77.06 493.05 69.08Q493.05 61.02 496.76 54.77Q500.48 48.53 506.99 44.99Q513.5 41.45 521.69 41.45Q529.61 41.45 535.95 44.8Q542.29 48.15 545.98 54.39Q549.68 60.63 549.68 69.32Q549.68 70.22 549.61 71.37Q549.54 72.52 549.44 73.48H505.71V64.39H541.18L535.16 67.11Q535.22 62.94 533.49 59.82Q531.77 56.69 528.77 54.93Q525.78 53.17 521.77 53.17Q517.77 53.17 514.72 54.93Q511.67 56.69 510 59.85Q508.33 63 508.33 67.29V69.72Q508.33 74.13 510.27 77.44Q512.21 80.76 515.78 82.55Q519.35 84.34 524.13 84.34Q528.41 84.34 531.65 83.04Q534.88 81.74 537.64 79.08L545.94 88.08Q542.18 92.32 536.61 94.54Q531.03 96.76 523.67 96.76ZM553.27 96 577.44 64.43 577.14 73.03 554.05 42.21H571.52L586.1 62.3L579.53 62.51L594.58 42.21H611.22L587.97 72.71L588.03 64.25L612.02 96H594.27L578.99 74.65L585.54 75.53L570.35 96ZM619.63 96V42.21H635.23V96ZM627.43 34.73Q623.1 34.73 620.4 32.21Q617.69 29.7 617.69 26Q617.69 22.31 620.4 19.79Q623.1 17.28 627.43 17.28Q631.76 17.28 634.47 19.65Q637.17 22.03 637.17 25.72Q637.17 29.6 634.5 32.16Q631.82 34.73 627.43 34.73ZM675.69 96.76Q667.02 96.76 660.23 93.22Q653.44 89.68 649.59 83.41Q645.75 77.14 645.75 69.08Q645.75 60.96 649.59 54.74Q653.44 48.53 660.23 44.99Q667.02 41.45 675.69 41.45Q684.18 41.45 690.5 44.96Q696.82 48.48 699.76 55.05L687.75 61.6Q685.57 57.8 682.42 56.01Q679.28 54.22 675.59 54.22Q671.65 54.22 668.44 55.99Q665.23 57.77 663.38 61.08Q661.53 64.4 661.53 69.08Q661.53 73.77 663.38 77.1Q665.23 80.44 668.44 82.21Q671.65 83.99 675.59 83.99Q679.28 83.99 682.42 82.23Q685.57 80.47 687.75 76.6L699.76 83.15Q696.82 89.67 690.5 93.21Q684.18 96.76 675.69 96.76ZM734.35 96.76Q725.8 96.76 719.15 93.2Q712.5 89.64 708.67 83.38Q704.85 77.12 704.85 69.07Q704.85 60.96 708.69 54.74Q712.53 48.52 719.15 44.98Q725.78 41.45 734.35 41.45Q742.93 41.45 749.61 44.98Q756.29 48.51 760.07 54.73Q763.86 60.94 763.86 69.07Q763.86 77.14 760.08 83.39Q756.3 89.64 749.6 93.2Q742.9 96.76 734.35 96.76ZM734.35 83.99Q738.3 83.99 741.39 82.21Q744.47 80.44 746.28 77.05Q748.08 73.67 748.08 69.08Q748.08 64.4 746.28 61.08Q744.47 57.77 741.39 55.99Q738.3 54.22 734.38 54.22Q730.47 54.22 727.38 55.99Q724.29 57.77 722.46 61.08Q720.63 64.4 720.63 69.08Q720.63 73.67 722.46 77.05Q724.29 80.44 727.38 82.21Q730.46 83.99 734.35 83.99ZM774.33 96V42.21H789.2V57.12L786.4 52.64Q789.3 47.16 794.69 44.31Q800.08 41.45 806.96 41.45Q813.38 41.45 818.42 43.97Q823.46 46.49 826.38 51.74Q829.3 56.98 829.3 65.22V96H813.7V67.55Q813.7 61.07 810.85 57.98Q807.99 54.9 802.84 54.9Q799.09 54.9 796.14 56.46Q793.2 58.02 791.57 61.21Q789.93 64.39 789.93 69.39V96Z" fill={letters} />
+      </svg>
     </Link>
   );
 }

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+/* Fonts are loaded in client/index.html */
 
 @tailwind base;
 @tailwind components;
@@ -6,34 +6,37 @@
 
 @layer base {
   :root {
-    /* Palette matched to cdp.com — modern martech sans, blue + teal */
+    /* Barry Mann brand, version 2 "Charcoal".
+       Master copy: github.com/mannbarry2/barrymann-brand */
     --background: 0 0% 100%;
-    --foreground: 217 33% 17%;
+    --foreground: 210 7% 11%;          /* #1B1D1F ink */
 
     --card: 0 0% 100%;
-    --card-foreground: 217 33% 17%;
+    --card-foreground: 210 7% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 217 33% 17%;
+    --popover-foreground: 210 7% 11%;
 
-    --primary: 221 83% 53%;            /* #2563eb brand-600 */
+    --primary: 191 100% 27%;           /* #00708A turquoise on white */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96%;          /* #f1f5f9 slate-100 */
-    --secondary-foreground: 217 33% 17%;
+    --secondary: 210 17% 96%;          /* #F3F5F6 */
+    --secondary-foreground: 210 7% 11%;
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;   /* #64748b slate-500 */
+    --muted: 210 17% 96%;
+    --muted-foreground: 210 8% 31%;    /* #4A5056 */
 
-    --accent: 173 80% 40%;             /* #14b8a6 teal-500 */
-    --accent-foreground: 0 0% 100%;
+    --accent: 210 17% 93%;             /* menu and button hover */
+    --accent-foreground: 210 7% 11%;
 
-    --destructive: 0 72% 51%;
+    --legacy: 28 100% 35%;             /* #B35200 orange on white */
+
+    --destructive: 0 72% 46%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 32% 91%;             /* #e2e8f0 slate-200 */
-    --input: 214 32% 91%;
-    --ring: 221 83% 53%;
+    --border: 207 12% 85%;             /* #D5DADE */
+    --input: 207 12% 70%;
+    --ring: 191 100% 27%;
 
     --radius: 0.5rem;
   }
@@ -44,16 +47,15 @@
 
   body {
     @apply antialiased bg-background text-foreground;
-    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    font-feature-settings: "cv11", "ss01", "ss03";
+    font-family: 'Open Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply text-foreground;
-    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
     font-weight: 700;
     line-height: 1.2;
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
   }
 
   h1 { @apply text-4xl md:text-5xl; }
@@ -62,7 +64,7 @@
   h4 { @apply text-xl md:text-2xl; }
 
   a {
-    @apply text-primary hover:text-accent transition-colors;
+    @apply text-primary hover:text-legacy transition-colors;
     text-decoration-color: hsl(var(--primary) / 0.25);
     text-underline-offset: 3px;
   }
@@ -82,7 +84,7 @@
   .btn-business {
     @apply transition-colors duration-150 font-medium px-4 py-2 inline-flex items-center justify-center;
     border-radius: var(--radius);
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Open Sans', system-ui, sans-serif;
     letter-spacing: 0.01em;
   }
 
@@ -114,7 +116,7 @@
   }
 
   .badge-business-warning {
-    @apply px-2 py-0.5 text-xs font-medium bg-accent/15 text-accent;
+    @apply px-2 py-0.5 text-xs font-medium bg-legacy/10 text-legacy;
     border-radius: var(--radius);
     letter-spacing: 0.02em;
   }
@@ -225,8 +227,8 @@
   .term-definition .sandwich,
   .term-definition span[style*="background"],
   .term-definition span[class*="highlighted"] {
-    background-color: hsl(var(--accent) / 0.18) !important;
-    color: hsl(var(--accent)) !important;
+    background-color: hsl(var(--legacy) / 0.1) !important;
+    color: hsl(var(--legacy)) !important;
     padding: 0.1em 0.3em !important;
     border-radius: var(--radius) !important;
     font-weight: 500 !important;

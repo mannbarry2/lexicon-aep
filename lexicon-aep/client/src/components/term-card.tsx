@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { ThumbsUp, ThumbsDown, ArrowRight, History } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { SpeakTag } from "@/components/page-band";
 import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
@@ -87,18 +87,29 @@ export function TermCard({ term }: TermCardProps) {
   return (
     <div
       className={cn(
-        "card-business p-0 cursor-pointer transition-all duration-200 hover:-translate-y-0.5",
-        term.isLegacy
-          ? "border-l-4 border-accent"
-          : "border-l-4 border-primary"
+        "card-business flex h-full flex-col rounded-[10px] p-0 cursor-pointer"
       )}
       onClick={handleCardClick}
     >
-      <div className="p-5">
-        <h3 className="font-display text-xl text-foreground" style={{ fontWeight: 500, letterSpacing: "-0.015em" }}>
-          {term.name}
-        </h3>
-        <p className="mt-2 text-sm text-muted-foreground truncate-3-lines leading-relaxed">
+      <div className="flex flex-1 flex-col p-6">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="min-w-0 break-words text-xl md:text-[22px]">
+            <a
+              href={`/term/${term.slug}`}
+              className="text-foreground hover:text-primary"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setLocation(`/term/${term.slug}`);
+              }}
+            >
+              {term.name}
+            </a>
+          </h3>
+          <SpeakTag legacy={term.isLegacy} />
+        </div>
+        <div className="mt-3 flex-1">
+          <p className="text-base text-foreground truncate-3-lines">
           {term.definition
             .replace(/<[^>]+>/g, " ")
             .replace(/&nbsp;/g, " ")
@@ -109,10 +120,11 @@ export function TermCard({ term }: TermCardProps) {
             .replace(/&#39;/g, "'")
             .replace(/\s+/g, " ")
             .trim()}
-        </p>
+          </p>
+        </div>
 
         {/* Voting buttons */}
-        <div className="mt-4 flex items-center">
+        <div className="mt-4 flex flex-wrap items-center gap-y-2">
           <button
             className={cn(
               "btn-business btn-business-secondary mr-2 !px-2 !py-1",
@@ -130,7 +142,7 @@ export function TermCard({ term }: TermCardProps) {
                 upvoteAnimation && "animate-[clap_0.5s_ease-in-out]"
               )}
             />
-            <span className="text-xs font-medium">{localUpvotes}</span>
+            <span className="text-sm font-medium">{localUpvotes}</span>
           </button>
           <button
             className={cn(
@@ -149,35 +161,24 @@ export function TermCard({ term }: TermCardProps) {
                 downvoteAnimation && "animate-[clap_0.5s_ease-in-out]"
               )}
             />
-            <span className="text-xs font-medium">{localDownvotes}</span>
+            <span className="text-sm font-medium">{localDownvotes}</span>
           </button>
-        </div>
-
-        <div className="mt-4">
-          <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-[0.12em]">
-            Categories
-          </h4>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {term.categories.map((category) => (
-              <Badge
-                key={category.id}
-                className="badge-business-primary border-0"
-              >
-                {category.name}
-              </Badge>
-            ))}
-          </div>
+          {term.categories.length > 0 && (
+            <span className="ml-3 text-sm text-muted-foreground">
+              {term.categories.map((category) => category.name).join(", ")}
+            </span>
+          )}
         </div>
 
         {/* Show current term for legacy terms */}
         {term.isLegacy && term.currentTerm && (
           <div className="mt-4 pt-4 border-t border-border">
-            <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-[0.12em]">
-              Current AdobeSpeak Term
+            <h4 className="text-sm font-semibold text-muted-foreground md:text-sm">
+              Adobe now calls this
             </h4>
             <a
               href={`/term/${term.currentTerm.slug}`}
-              className="mt-2 inline-flex items-center btn-business btn-business-primary text-sm"
+              className="mt-2 inline-flex items-center btn-business bg-ink text-white hover:bg-panel hover:text-white text-sm"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -193,8 +194,8 @@ export function TermCard({ term }: TermCardProps) {
         {/* Show legacy names for current terms */}
         {!term.isLegacy && term.legacyNames && term.legacyNames.length > 0 && (
           <div className="mt-4 pt-4 border-t border-border">
-            <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-[0.12em]">
-              Legacy AdobeSpeak Names
+            <h4 className="text-sm font-semibold text-muted-foreground md:text-sm">
+              Used to be called
             </h4>
             <div className="mt-2 space-y-2">
               {term.legacyNames.map((legacy) => (

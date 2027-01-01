@@ -378,7 +378,7 @@ export default function AddWord() {
                               <Switch
                                 checked={field.value}
                                 onCheckedChange={field.onChange}
-                                className="data-[state=checked]:bg-[#2563eb]"
+                                className="data-[state=checked]:bg-ink"
                               />
                             </FormControl>
                           </FormItem>
@@ -469,7 +469,7 @@ export default function AddWord() {
                                   form.trigger("categories");
                                 }}
                               >
-                                <div className={`h-5 w-5 rounded border flex items-center justify-center ${isSelected ? 'border-[#2563eb]' : 'border-gray-300'}`} style={{ backgroundColor: isSelected ? '#2563eb' : 'transparent' }}>
+                                <div className={`h-5 w-5 rounded border flex items-center justify-center ${isSelected ? 'border-ink' : 'border-gray-300'}`} style={{ backgroundColor: isSelected ? '#2563eb' : 'transparent' }}>
                                   {isSelected && (
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="white" className="w-4 h-4">
                                       <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
@@ -492,7 +492,7 @@ export default function AddWord() {
                                 <span 
                                   key={index} 
                                   className="px-2 py-1 text-white rounded-full text-sm font-medium"
-                                  style={{ backgroundColor: "#2563eb" }}
+                                  style={{ backgroundColor: "#1B1D1F" }}
                                 >
                                   {cat}
                                 </span>
@@ -562,7 +562,7 @@ export default function AddWord() {
                     onClick={form.handleSubmit(onSubmit)}
                     disabled={isAddingTerm}
                     className="w-full sm:w-auto text-white px-8 py-3 rounded-md text-base font-medium shadow-md"
-                    style={{ backgroundColor: "#2563eb", borderColor: "#2563eb" }}
+                    style={{ backgroundColor: "#1B1D1F", borderColor: "#1B1D1F" }}
                   >
                     {isAddingTerm && (
                       <Loader2 className="mr-2 h-5 w-5 animate-spin" />
@@ -599,7 +599,7 @@ export default function AddWord() {
                     onClick={handleAddCategory}
                     disabled={!newCategory.trim() || isAddingCategory}
                     className="w-full text-white px-6 py-3 rounded-md text-base font-medium shadow-md"
-                    style={{ backgroundColor: "#2563eb", borderColor: "#2563eb" }}
+                    style={{ backgroundColor: "#1B1D1F", borderColor: "#1B1D1F" }}
                   >
                     {isAddingCategory && (
                       <Loader2 className="mr-2 h-5 w-5 animate-spin" />
@@ -626,7 +626,7 @@ export default function AddWord() {
                           <div
                             key={category.id}
                             className="text-white px-3 py-1 rounded-full text-sm"
-                            style={{ backgroundColor: "#2563eb" }}
+                            style={{ backgroundColor: "#1B1D1F" }}
                           >
                             {category.name}
                           </div>
@@ -657,7 +657,7 @@ export default function AddWord() {
                 <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-300 rounded-md">
                   <ImageIcon className="h-12 w-12 text-gray-400 mb-2" />
                   <div className="text-center">
-                    <Label htmlFor="image-upload" className="cursor-pointer text-blue-600 hover:text-blue-500">
+                    <Label htmlFor="image-upload" className="cursor-pointer text-primary hover:text-legacy">
                       Click to upload
                     </Label>
                     <Input

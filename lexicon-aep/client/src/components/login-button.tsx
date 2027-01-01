@@ -49,7 +49,7 @@ export function LoginButton() {
   // If still loading auth state
   if (isLoading) {
     return (
-      <Button variant="ghost" size="sm" disabled>
+      <Button variant="ghost" size="sm" className="text-mist" disabled>
         <Loader2 className="h-4 w-4 animate-spin mr-2" />
         Loading...
       </Button>
@@ -61,7 +61,7 @@ export function LoginButton() {
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="flex items-center gap-1 p-0 md:p-2">
+          <Button variant="ghost" size="sm" className="flex items-center gap-1 p-0 text-white hover:bg-panel hover:text-turquoise md:p-2">
             <Avatar className="h-7 w-7 md:h-8 md:w-8">
               <AvatarImage src={currentUser.photoURL || undefined} alt={currentUser.displayName || 'User'} />
               <AvatarFallback>
@@ -105,7 +105,8 @@ export function LoginButton() {
   return (
     <Button 
       size="sm" 
-      className="bg-[#2563eb] text-white hover:bg-[#2563eb]/90 border-0"
+      className="h-11 bg-sunset px-4 font-bold text-ink hover:bg-[#FFB56E] border-0"
+      aria-label="Sign in"
       onClick={handleSignIn} 
       disabled={isSigningIn}
     >
