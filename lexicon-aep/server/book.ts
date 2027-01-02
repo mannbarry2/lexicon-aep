@@ -1,8 +1,10 @@
 /**
  * The Lexicon as a 6 x 9 inch book, the most common paperback size on Amazon.
  *
- * Order: cover, title page, copyright page, contents, one section for each letter, the author.
+ * Order: cover, title page, a blank page, the dedication, copyright page, abbreviations, contents,
+ * one section for each letter, the author.
  * Entries with no definition yet are left out, and so are emoji.
+ * Product names are written out once, on the abbreviations page. The entries use the short forms.
  */
 import fs from "fs";
 import path from "path";
@@ -21,6 +23,9 @@ const WIDTH = PAGE[0] - SIDE * 2;
 const FLOOR = PAGE[1] - BOTTOM;
 
 const INK = "#1B1D1F";
+/** A term's name is black, and everything under it is this blue. */
+const NAME = "#000000";
+const TEXT = "#1F4E79";
 const SOFT = "#4A5056";
 const LINE = "#D5DADE";
 const PALE = "#F3F5F6";
@@ -29,6 +34,47 @@ const ORANGE = "#B35200";
 
 const BODY = 10.5;
 const LINE_GAP = 2.6;
+
+/* ---------- Abbreviations ---------- */
+
+/** The short forms the book uses, in the order of the table at the front. */
+const ABBREVIATIONS: { short: string; name: string; pattern: string }[] = [
+  { short: "AA", name: "Adobe Analytics", pattern: "Adobe Analytics" },
+  { short: "AEP", name: "Adobe Experience Platform", pattern: "(?:Adobe )?Experience Platform" },
+  { short: "AJO", name: "Adobe Journey Optimizer", pattern: "(?:Adobe )?Journey Optimizer" },
+  { short: "CJA", name: "Customer Journey Analytics", pattern: "(?:Adobe )?Customer Journey Analytics" },
+  { short: "RT-CDP", name: "Real-Time Customer Data Platform", pattern: "(?:Adobe )?Real-[Tt]ime (?:CDP|Customer Data Platform)|\\bRTCDP\\b" },
+];
+
+const TAGS = "(?:</?[a-z][^>]*>)*";
+const SHORTENERS = ABBREVIATIONS.map(({ short, pattern }) => ({
+  short,
+  // The name, with "a" or "an" before it and "(AEP)" after it if they are there
+  find: new RegExp(
+    `(\\b[Aa]n? ${TAGS})?(?:${pattern.replace(/ /g, "(?: |&nbsp;|\\s)+")})(?![a-z]|, also known as)(['\u2019]s)?(?:(${TAGS})(?:\\s|&nbsp;)*(${TAGS})\\(${short.replace("RT-CDP", "RT-?CDP")}\\))?`,
+    "g",
+  ),
+  article: /^[AR]/.test(short) ? "an" : "a",
+}));
+
+/** Puts AEP, AJO and so on in place of the full names. Code, and the titles of Adobe's own pages, stay as they are. */
+export function abbreviate(html: string): string {
+  return html
+    .split(/(<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>|Experience League: [^<]*)/i)
+    .map((part, index) =>
+      index % 2
+        ? part
+        : SHORTENERS.reduce(
+            (text, { short, find, article }) =>
+              text.replace(find, (_whole, before = "", owner = "", tags = "", moreTags = "") => {
+                const start = before.replace(/^([Aa])n?/, (_a: string, a: string) => a + article.slice(1));
+                return start + short + owner + tags + moreTags;
+              }),
+            part,
+          ),
+    )
+    .join("");
+}
 
 /* ---------- From a definition's HTML to plain blocks ---------- */
 
@@ -177,7 +223,7 @@ function tidy(block: Block): Block {
 function withoutRepeatedName(blocks: Block[], name: string): Block[] {
   const plain = (text: string) => text.toLowerCase().replace(NOT_LETTERS_OR_NUMBERS, "");
   const first = blocks[0];
-  const repeated = first && blocks.length > 1 && plain(first.runs.map((run) => run.text).join("")) === plain(name);
+  const repeated = first && blocks.length > 1 && [plain(name), plain(abbreviate(name))].includes(plain(first.runs.map((run) => run.text).join("")));
   return repeated ? blocks.slice(1) : blocks;
 }
 
@@ -217,7 +263,7 @@ const letterOf = (name: string) => {
 export async function makeBook(date = new Date()): Promise<Buffer> {
   const { terms } = await loadSeoData();
   const entries = terms
-    .filter((term) => !isPlaceholder(term))
+    .filter((term) => !isPlaceholder(term) && !/^\s*(<[^>]+>\s*)*No definition provided/i.test(term.definition))
     .map((term) => ({ term, name: printable(term.name).replace(/\s+/g, " ").trim() || term.name }))
     .sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base", numeric: true }));
   const inBook = new Set(entries.map((entry) => entry.term.id));
@@ -275,8 +321,21 @@ export async function makeBook(date = new Date()): Promise<Buffer> {
   // Title page
   doc.addPage();
   doc.font("heading").fontSize(38).fillColor(SOFT).text("AEP", SIDE, 190, { continued: true }).fillColor(INK).text(" Lexicon");
-  doc.moveDown(0.4).font("regular").fontSize(14).fillColor(INK).text("A reference guide to Adobe Experience Platform terminology", { lineGap: 3 });
+  // The product's name stays on one line
+  doc.moveDown(0.4).font("regular").fontSize(14).fillColor(INK).text("A reference guide to", { lineGap: 3 });
+  doc.font("bold").text("Adobe Experience Platform", { continued: true }).font("regular").text(" terminology");
   doc.font("heading").fontSize(18).fillColor(ORANGE).text("Barry Mann", SIDE, FLOOR - 40);
+
+  // A blank page, so that the dedication is on a right-hand page
+  doc.addPage();
+
+  // Dedication
+  doc.addPage();
+  doc.font("italic").fontSize(14).fillColor(INK).text("Dedicated to", SIDE, 232, { width: WIDTH, align: "center" });
+  doc.y += 8;
+  doc.font("heading").fontSize(22).text("Maureen Mann", SIDE, doc.y, { width: WIDTH, align: "center" });
+  doc.y += 8;
+  doc.font("regular").fontSize(14).text("1943\u20132022", SIDE, doc.y, { width: WIDTH, align: "center" });
 
   // Copyright page
   const day = date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
@@ -292,6 +351,23 @@ export async function makeBook(date = new Date()): Promise<Buffer> {
   small(`Edition of ${day}. ${entries.length} terms.`);
   doc.fillColor(TURQUOISE).text(SITE_URL.replace("https://", ""), { link: SITE_URL });
 
+  // Abbreviations
+  doc.addPage();
+  const abbreviationsPage = pages;
+  doc.addNamedDestination("abbreviations");
+  doc.font("heading").fontSize(24).fillColor(NAME).text("Abbreviations", SIDE, TOP - 8);
+  doc.y += 8;
+  doc.font("regular").fontSize(BODY).fillColor(TEXT).text("This book uses these short forms throughout.", SIDE, doc.y, { width: WIDTH });
+  doc.y += 16;
+  for (const { short, name } of ABBREVIATIONS) {
+    const y = doc.y;
+    doc.font("heading").fontSize(12).fillColor(NAME).text(short, SIDE, y, { lineBreak: false });
+    doc.font("regular").fontSize(11).fillColor(TEXT).text(name, SIDE + 76, y, { width: WIDTH - 76 });
+    const ruleY = y + 22;
+    doc.moveTo(SIDE, ruleY).lineTo(SIDE + WIDTH, ruleY).lineWidth(0.5).strokeColor(LINE).stroke();
+    doc.y = ruleY + 9;
+  }
+
   // Contents: filled in at the end, when the page numbers are known
   doc.addPage();
   const contentsPage = pages - 1;
@@ -304,7 +380,7 @@ export async function makeBook(date = new Date()): Promise<Buffer> {
     const size = options.size ?? BODY;
     runs.forEach((run, index) => {
       const last = index === runs.length - 1;
-      doc.font(run.style).fontSize(run.style === "code" ? size - 1 : size).fillColor(options.color ?? INK);
+      doc.font(run.style).fontSize(run.style === "code" ? size - 1 : size).fillColor(options.color ?? TEXT);
       if (index === 0) doc.text(run.text, x, doc.y, { width, lineGap: LINE_GAP, continued: !last });
       else doc.text(run.text, { width, lineGap: LINE_GAP, continued: !last });
     });
@@ -329,13 +405,13 @@ export async function makeBook(date = new Date()): Promise<Buffer> {
     doc.addNamedDestination(destination(term));
     note(name, pages);
     writing = name;
-    doc.fillColor(INK).text(name, SIDE, doc.y, { width: WIDTH, lineGap: 1 });
+    doc.fillColor(NAME).text(name, SIDE, doc.y, { width: WIDTH, lineGap: 1 });
     doc.y += 3;
 
     if (term.isLegacy && term.currentTerm) {
       const current = printable(term.currentTerm.name);
       doc.font("bold").fontSize(9.5).fillColor(ORANGE).text("Previous name. ", SIDE, doc.y, { continued: true, width: WIDTH });
-      doc.font("regular").fillColor(INK).text("Now called ", { continued: true });
+      doc.font("regular").fillColor(TEXT).text("Now called ", { continued: true });
       doc.font("bold").fillColor(TURQUOISE).text(current, inBook.has(term.currentTerm.id) ? { goTo: destination(term.currentTerm) } : {});
       doc.y += 4;
     } else if (term.isLegacy) {
@@ -348,11 +424,11 @@ export async function makeBook(date = new Date()): Promise<Buffer> {
     }
 
     let previous: Block["kind"] | undefined;
-    for (const block of withoutRepeatedName(toBlocks(term.definition), name)) {
+    for (const block of withoutRepeatedName(toBlocks(abbreviate(term.definition)), name)) {
       if (previous === "item" && block.kind !== "item") doc.y += 4;
       previous = block.kind;
       if (block.kind === "heading") {
-        need(48);
+        need(62);
         doc.y += 4;
         write(block.runs.map((run) => ({ text: run.text, style: "bold" as const })), SIDE, WIDTH, { size: BODY + 0.5 });
         doc.y += 3;
@@ -417,10 +493,10 @@ export async function makeBook(date = new Date()): Promise<Buffer> {
   doc.image(fs.readFileSync(path.join(ASSETS, "barry-mann.jpg")), SIDE + 2, TOP + 2, { width: 106 });
   doc.restore();
   doc.circle(SIDE + 55, TOP + 55, 53).lineWidth(4).strokeColor("#2CCBEE").stroke();
-  doc.font("heading").fontSize(24).fillColor(INK).text("About the author", SIDE, TOP + 136);
-  doc.moveDown(0.5).font("regular").fontSize(11);
-  doc.text("Barry Mann has been an Adobe Experience Consultant since 2010. He is an independent specialist in Adobe Experience Platform, Adobe Journey Optimizer and Customer Journey Analytics, and is based in London.", { lineGap: 3.5, width: WIDTH });
-  doc.moveDown(0.8).text("The AEP Lexicon is his reference for the terms used across Adobe Experience Platform. The current edition is online.", { lineGap: 3.5, width: WIDTH });
+  doc.font("heading").fontSize(24).fillColor(NAME).text("About the author", SIDE, TOP + 136);
+  doc.moveDown(0.5).font("regular").fontSize(11).fillColor(TEXT);
+  doc.text("Barry Mann has been an Adobe Experience Consultant since 2010. He is an independent specialist in AEP, AJO and CJA, and is based in London.", { lineGap: 3.5, width: WIDTH });
+  doc.moveDown(0.8).text("The AEP Lexicon is his reference for the terms used across AEP. The current edition is online.", { lineGap: 3.5, width: WIDTH });
   doc.moveDown(0.8).font("bold").fillColor(TURQUOISE);
   for (const address of ["barrymann.com", SITE_URL.replace("https://", ""), "linkedin.com/in/barrymann"]) {
     doc.text(address, { link: `https://${address}`, lineGap: 5 });
@@ -429,9 +505,10 @@ export async function makeBook(date = new Date()): Promise<Buffer> {
   // Now the page numbers are known
   const printed = (page: number) => page - 1; // The cover is not counted
   doc.switchToPage(contentsPage);
-  doc.font("heading").fontSize(24).fillColor(INK).text("Contents", SIDE, TOP - 8);
+  doc.font("heading").fontSize(24).fillColor(NAME).text("Contents", SIDE, TOP - 8);
   doc.y += 12;
   const lines = [
+    { label: "Abbreviations", detail: "", page: abbreviationsPage, to: "abbreviations" },
     ...letters.map((l) => ({ label: l.letter, detail: `${l.count} ${l.count === 1 ? "term" : "terms"}`, page: l.page, to: `letter-${l.letter}` })),
     { label: "About the author", detail: "", page: authorPage, to: "author" },
   ];
